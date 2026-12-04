@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "miele-local",
-    "version": "0.7.1",
+    "version": "0.7.2",
     "titleLang": {
       "en": "Miele@local",
       "de": "Miele@local",
@@ -52,6 +52,19 @@
     "readme": "https://github.com/SmarthomeElektroniker/ioBroker.miele-local/blob/main/README.md",
     "loglevel": "info",
     "news": {
+      "0.7.2": {
+        "en": "The ports of the push listener and the Miele time server are reported to js-controller 8 once they listen; js-controller lists them per host and warns when a port is used twice (thanks GermanBluefox)",
+        "de": "Die Ports des Push-Empfängers und des Miele-Zeitdienstes werden an den js-controller 8 gemeldet, sobald sie lauschen; der js-controller führt sie je Host auf und warnt, wenn ein Port doppelt belegt ist (danke GermanBluefox)",
+        "ru": "Порты приёмника push-уведомлений и сервера времени Miele сообщаются js-controller 8, как только они начинают прослушивание; js-controller показывает их для каждого хоста и предупреждает, если порт используется дважды (спасибо GermanBluefox)",
+        "pt": "As portas do recetor push e do servidor de hora Miele são comunicadas ao js-controller 8 assim que estão à escuta; o js-controller lista-as por anfitrião e avisa quando uma porta é usada duas vezes (obrigado GermanBluefox)",
+        "nl": "De poorten van de push-ontvanger en de Miele-tijdserver worden aan js-controller 8 gemeld zodra ze luisteren; js-controller toont ze per host en waarschuwt als een poort dubbel in gebruik is (dank aan GermanBluefox)",
+        "fr": "Les ports du récepteur push et du serveur d'heure Miele sont signalés à js-controller 8 dès qu'ils écoutent ; js-controller les liste par hôte et avertit lorsqu'un port est utilisé deux fois (merci GermanBluefox)",
+        "it": "Le porte del ricevitore push e del server orario Miele vengono comunicate a js-controller 8 non appena sono in ascolto; js-controller le elenca per host e avvisa quando una porta è usata due volte (grazie GermanBluefox)",
+        "es": "Los puertos del receptor push y del servidor de hora de Miele se comunican a js-controller 8 en cuanto están a la escucha; js-controller los muestra por host y avisa cuando un puerto se usa dos veces (gracias GermanBluefox)",
+        "pl": "Porty odbiornika push i serwera czasu Miele są zgłaszane do js-controller 8, gdy tylko zaczną nasłuchiwać; js-controller wyświetla je dla każdego hosta i ostrzega, gdy port jest używany dwukrotnie (dzięki GermanBluefox)",
+        "uk": "Порти приймача push-сповіщень і сервера часу Miele повідомляються js-controller 8, щойно вони починають прослуховування; js-controller показує їх для кожного хоста й попереджає, якщо порт використовується двічі (дякую GermanBluefox)",
+        "zh-cn": "推送接收器和 Miele 时间服务器的端口在开始监听后会报告给 js-controller 8；js-controller 按主机列出它们，并在端口被重复使用时发出警告（感谢 GermanBluefox）"
+      },
       "0.7.1": {
         "en": "Remaining time that stands still is now estimated: some appliances (e.g. tumble dryer TE100CWP) report the remaining time only at the programme start and never count it down. The adapter then counts down by the clock (paused during a pause, appliance values win as soon as they change); elapsed time, end time and progress follow. New state state.remainingEstimated and a ≈ line on the device card mark the estimate. info.localControl is no instead of unknown when a complete leaf scan got no answer at all (thanks Merlin123)",
         "de": "Restzeit, die stehen bleibt, wird jetzt geschätzt: Manche Geräte (z. B. Trockner TE100CWP) melden die Restzeit nur beim Programmstart und zählen sie nie herunter. Der Adapter zählt dann nach der Uhr (angehalten in der Pause, Gerätewerte gelten wieder, sobald sie sich ändern); verstrichene Zeit, Ende und Fortschritt folgen. Neuer Datenpunkt state.remainingEstimated und eine ≈-Zeile auf der Gerätekarte kennzeichnen die Schätzung. info.localControl meldet no statt unknown, wenn ein vollständiger Leaf-Scan keine einzige Antwort bekam (danke Merlin123)",
@@ -129,19 +142,6 @@
         "pl": "Karty w menedżerze urządzeń pokazują status, program, fazę, rodzaj programu i stopień suszenia w języku systemowym ioBroker (wszystkie 11 języków; nazwy programów z tłumaczeń Home Assistant, w przeciwnym razie po angielsku). Punkty danych …Text pozostają bez zmian. Opisy control.can* i state.progress we wszystkich językach",
         "uk": "Картки в диспетчері пристроїв показують статус, програму, фазу, тип програми та ступінь сушіння системною мовою ioBroker (усі 11 мов; назви програм з перекладів Home Assistant, інакше англійською). Точки даних …Text не змінено. Описи control.can* і state.progress усіма мовами",
         "zh-cn": "设备管理器卡片以 ioBroker 系统语言显示状态、程序、阶段、程序类型和烘干程度（全部 11 种语言；程序名称来自 Home Assistant 的翻译，否则为英文）。…Text 数据点保持不变。control.can* 和 state.progress 的说明提供所有语言版本"
-      },
-      "0.5.0": {
-        "en": "Device manager cards per appliance: name and model, status, programme, phase, remaining time, end time and a progress bar; fault, door open and notices highlighted. With device control enabled, only the commands that make sense in the current state are shown and follow it live (new states control.can*, state.progress); light as a single toggle. Fix: inputs of the data collection had no effect since 0.3.38",
-        "de": "Gerätekarten im Device-Manager: Name und Modell, Status, Programm, Phase, Restzeit, Ende und Fortschrittsbalken; Störung, offene Tür und Hinweise hervorgehoben. Mit freigegebener Steuerung erscheinen nur die Befehle, die im jetzigen Zustand sinnvoll sind, und folgen ihm live (neue Datenpunkte control.can*, state.progress); Licht als ein Umschalter. Fehlerbehebung: Eingaben der Datensammlung wirkten seit 0.3.38 nicht",
-        "ru": "Карточки приборов в диспетчере устройств: название и модель, статус, программа, фаза, оставшееся время, время окончания и индикатор хода; неисправность, открытая дверца и сообщения выделены. При разрешённом управлении показываются только команды, уместные в текущем состоянии, и они обновляются в реальном времени (новые точки данных control.can*, state.progress); свет — одна кнопка-переключатель. Исправлено: вводы сбора данных не действовали с версии 0.3.38",
-        "pt": "Cartões de aparelho no gestor de dispositivos: nome e modelo, estado, programa, fase, tempo restante, hora de fim e barra de progresso; avaria, porta aberta e avisos destacados. Com o controlo ativado, só aparecem os comandos que fazem sentido no estado atual e acompanham-no em tempo real (novos estados control.can*, state.progress); luz como um único botão alternável. Correção: as entradas da recolha de dados não tinham efeito desde a 0.3.38",
-        "nl": "Apparaatkaarten in de apparaatbeheerder: naam en model, status, programma, fase, resterende tijd, eindtijd en voortgangsbalk; storing, open deur en meldingen gemarkeerd. Met ingeschakelde bediening verschijnen alleen de opdrachten die in de huidige toestand zinvol zijn, en ze volgen die live (nieuwe datapunten control.can*, state.progress); licht als één schakelknop. Opgelost: invoer van de gegevensverzameling had sinds 0.3.38 geen effect",
-        "fr": "Cartes d’appareil dans le gestionnaire d’appareils : nom et modèle, état, programme, phase, temps restant, heure de fin et barre de progression ; panne, porte ouverte et messages mis en évidence. Avec la commande activée, seules les commandes utiles dans l’état actuel sont affichées et le suivent en direct (nouveaux états control.can*, state.progress) ; lumière en un seul bouton à bascule. Correction : les saisies de la collecte de données étaient sans effet depuis la 0.3.38",
-        "it": "Schede apparecchio nel gestore dispositivi: nome e modello, stato, programma, fase, tempo rimanente, ora di fine e barra di avanzamento; guasto, sportello aperto e avvisi evidenziati. Con il controllo abilitato compaiono solo i comandi sensati nello stato attuale, aggiornati in tempo reale (nuovi stati control.can*, state.progress); luce come unico pulsante a commutazione. Correzione: gli inserimenti della raccolta dati non avevano effetto dalla 0.3.38",
-        "es": "Tarjetas de aparato en el gestor de dispositivos: nombre y modelo, estado, programa, fase, tiempo restante, hora de fin y barra de progreso; avería, puerta abierta y avisos resaltados. Con el control activado solo aparecen los comandos que tienen sentido en el estado actual y lo siguen en directo (nuevos estados control.can*, state.progress); luz como un único botón conmutador. Corrección: las entradas de la recogida de datos no tenían efecto desde la 0.3.38",
-        "pl": "Karty urządzeń w menedżerze urządzeń: nazwa i model, status, program, faza, pozostały czas, godzina zakończenia i pasek postępu; usterka, otwarte drzwi i komunikaty wyróżnione. Przy włączonym sterowaniu widoczne są tylko polecenia sensowne w bieżącym stanie, aktualizowane na żywo (nowe stany control.can*, state.progress); światło jako jeden przełącznik. Poprawka: wpisy zbierania danych nie działały od wersji 0.3.38",
-        "uk": "Картки приладів у менеджері пристроїв: назва й модель, статус, програма, фаза, залишок часу, час завершення та індикатор перебігу; несправність, відчинені дверцята й повідомлення виділено. За дозволеного керування показуються лише команди, доречні в поточному стані, і вони оновлюються наживо (нові точки даних control.can*, state.progress); світло — одна кнопка-перемикач. Виправлено: введення збору даних не діяли з версії 0.3.38",
-        "zh-cn": "设备管理器中的设备卡片：名称和型号、状态、程序、阶段、剩余时间、结束时间和进度条；故障、门已打开和提示会突出显示。启用控制后，只显示当前状态下有意义的命令，并实时更新（新数据点 control.can*、state.progress）；灯光改为单个切换按钮。修复：自 0.3.38 起数据收集的输入无效"
       }
     },
     "mode": "daemon",

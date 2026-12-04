@@ -396,7 +396,7 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.7.2 (2026-12-04)
 - (GermanBluefox) Die TCP-Ports des Push-Empfängers (`pushPort`, nur bei eingeschaltetem Push) und des Miele-Zeitdienstes (`timeServerPort`/`timeServerBind`, nur wenn er eingeschaltet ist) werden an den js-controller 8 gemeldet, sobald sie lauschen (`common.declareUsedResources`). Der js-controller führt sie je Host auf und warnt, wenn ein Port doppelt belegt ist; ältere js-controller-Versionen sind nicht betroffen
 
 ### 0.7.1 (2026-12-04)
