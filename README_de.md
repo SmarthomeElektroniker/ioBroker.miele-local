@@ -396,6 +396,9 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (GermanBluefox) Die TCP-Ports des Push-Empfängers (`pushPort`, nur bei eingeschaltetem Push) und des Miele-Zeitdienstes (`timeServerPort`/`timeServerBind`, nur wenn er eingeschaltet ist) werden an den js-controller 8 gemeldet, sobald sie lauschen (`common.declareUsedResources`). Der js-controller führt sie je Host auf und warnt, wenn ein Port doppelt belegt ist; ältere js-controller-Versionen sind nicht betroffen
+
 ### 0.7.1 (2026-12-04)
 - (SmarthomeElektroniker) Restzeit, die stehen bleibt, wird jetzt geschätzt: Manche Geräte (z. B. der Trockner TE100CWP) melden die Restzeit in `/State` nur beim Programmstart und zählen sie nie herunter. Bleiben die ersten Werte eines laufenden Programms (verstrichene Zeit 0) mindestens 3 Minuten und zwei weitere Abfragen lang unverändert, zählt der Adapter nach der Uhr (nie unter 0, angehalten in der Pause, die Gerätewerte gelten wieder, sobald sie sich ändern). Verstrichene Zeit, Ende und Fortschritt folgen; der neue Datenpunkt `state.remainingEstimated` und eine „≈“-Zeile auf der Gerätekarte zeigen, dass die Werte geschätzt sind. Danke an Merlin123 für den Feldbericht und das Debug-Log
 - (SmarthomeElektroniker) `info.localControl` meldet `no` statt `unknown`, wenn der Leaf-Scan abgeschlossen ist und keine einzige Adresse geantwortet hat, auch bei leerem `xkmType` (ein solches Modul spricht kein DOP2). Danke an Merlin123
