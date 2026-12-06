@@ -300,6 +300,7 @@ class MieleLocal extends utils.Adapter {
     }
 
     async onReady() {
+        this.logSchuetzen();
         // Deutsche Einstellungsnamen bis 0.3.44 einmalig auf die englischen umziehen. Das Schreiben
         // des Instanzobjekts startet den Adapter neu - danach laeuft er mit den neuen Namen.
         if (ids.konfigUmzug(this.config).geaendert) {
@@ -630,7 +631,7 @@ class MieleLocal extends utils.Adapter {
                 this.alteIps = this.alteIps || new Set();
                 this.alteIps.add(vorher.ip);
                 this.log.info(
-                    `${deviceId}: now at ${f.ip} (was ${vorher.ip}) - please update the IP on the 'Appliances' tab`,
+                    `${this.kennung(deviceId)}: now at ${f.ip} (was ${vorher.ip}) - please update the IP on the 'Appliances' tab`,
                 );
             }
             const protocolVersion = ident ? Number(ident.ProtocolVersion) : null;
@@ -719,7 +720,7 @@ class MieleLocal extends utils.Adapter {
                 await this.delObjectAsync(alt);
                 umgezogen++;
             } catch (e) {
-                this.log.warn(`${deviceId}: could not move ${alt} to ${neu} - ${e.message}`);
+                this.log.warn(`${this.kennung(deviceId)}: could not move ${alt} to ${neu} - ${e.message}`);
             }
         }
         if (!umgezogen) {
@@ -732,7 +733,7 @@ class MieleLocal extends utils.Adapter {
             /* war nie da oder traegt noch etwas */
         }
         this.log.info(
-            `${deviceId}: moved ${umgezogen} states to English IDs ` +
+            `${this.kennung(deviceId)}: moved ${umgezogen} states to English IDs ` +
                 '("sammlung" became "collection", "eco.quelle" became "eco.source"). The old states are removed; ' +
                 'recorded history stays in the history adapter under the old ID.',
         );
@@ -1014,6 +1015,29 @@ class MieleLocal extends utils.Adapter {
     }
 
     /**
+     * Volle Seriennummern aus info-, warn- und error-Zeilen fernhalten (0.7.3).
+     *
+     * Logzeilen landen in Forenbeitraegen; Merlin123 hat seine volle Seriennummer so
+     * veroeffentlicht. Nutzerentscheid 06.12.2026: In diesen Stufen steht nur "…" plus die
+     * letzten vier Stellen - auch dort, wo eine Seriennummer in einer Fehlermeldung, einer
+     * Objekt-ID oder einer Fabrikationsnummer steckt (objdef.serienKuerzen). Die eigenen Zeilen
+     * nutzen ohnehin kennung(); das hier ist das Netz fuer alles andere, auch fuer die Zeilen der
+     * lib-Module, die dasselbe Log-Objekt bekommen. Datenpunkt-IDs bleiben vollstaendig.
+     */
+    logSchuetzen() {
+        const log = this.log;
+        if (!log || log.ohneSeriennummer) {
+            return;
+        }
+        for (const stufe of ['info', 'warn', 'error']) {
+            const original = log[stufe].bind(log);
+            log[stufe] = msg =>
+                original(typeof msg === 'string' ? objdef.serienKuerzen(msg, Object.keys(this.devices || {})) : msg);
+        }
+        log.ohneSeriennummer = true;
+    }
+
+    /**
      * Eine Programmphase, die in keiner Tabelle steht, einmal je Geraet und Wert ins Log
      * schreiben (info). Der Rohwert steht weiter in state.programPhase, der Text bleibt
      * "Phase <Wert>" - einen Namen erfindet der Adapter nicht (siehe enums.phaseUnbekannt).
@@ -1112,7 +1136,7 @@ class MieleLocal extends utils.Adapter {
         const verstrichen = Date.now() - seit;
         if (restMin > 2 && verstrichen < MieleLocal.AUS_VERDACHT_MAX_MS) {
             this.log.info(
-                `${deviceId}: status ${vorher} (running) -> 1 (off) with ${restMin} min ` +
+                `${this.kennung(deviceId)}: status ${vorher} (running) -> 1 (off) with ${restMin} min ` +
                     `remaining - ignored (for ${Math.round(verstrichen / 1000)} s)`,
             );
             return false;
@@ -1120,7 +1144,7 @@ class MieleLocal extends utils.Adapter {
         delete this._statusVerdacht[deviceId];
         if (restMin > 2) {
             this.log.warn(
-                `${deviceId}: reports "off" for ${Math.round(verstrichen / 1000)} s although ` +
+                `${this.kennung(deviceId)}: reports "off" for ${Math.round(verstrichen / 1000)} s although ` +
                     `${restMin} min were still remaining - accepting it now`,
             );
         }
@@ -1617,7 +1641,8 @@ class MieleLocal extends utils.Adapter {
         if (!bewertung.vollstaendig) {
             eintrag.unvollstaendig = { waterL: bewertung.grund };
             this.log.info(
-                `${deviceId}: water value ${eintrag.waterL} l not taken as final value ` + `- ${bewertung.grund}`,
+                `${this.kennung(deviceId)}: water value ${eintrag.waterL} l not taken as final value ` +
+                    `- ${bewertung.grund}`,
             );
         }
         // Fuer den naechsten Lauf zuruecksetzen, sonst erbt er die Ablesung dieses Programms.
@@ -1644,7 +1669,8 @@ class MieleLocal extends utils.Adapter {
                 ack: true,
             });
             this.log.info(
-                `${deviceId}: measured consumption ${eintrag.gemessenWh} Wh ` + `(${eintrag.program || 'program'})`,
+                `${this.kennung(deviceId)}: measured consumption ${eintrag.gemessenWh} Wh ` +
+                    `(${eintrag.program || 'program'})`,
             );
         }
     }
@@ -1845,21 +1871,23 @@ class MieleLocal extends utils.Adapter {
                 // jedem Waschgang dieselbe Zeile.
                 for (const groesse of ['waterL', 'energyKwh']) {
                     if (kontrolle.stand(verlauf, groesse).warnt) {
-                        this.log.warn(`${deviceId}: ${text}`);
+                        this.log.warn(`${this.kennung(deviceId)}: ${text}`);
                         break;
                     }
                 }
             }
 
-            this.log.info(`${deviceId}: record for the field mapping added ` + `(${neu.length} collected)`);
+            this.log.info(
+                `${this.kennung(deviceId)}: record for the field mapping added ` + `(${neu.length} collected)`,
+            );
             // Ins Log nur, wenn die Suche der Einstellung widerspricht - sonst waere es
             // bei jedem Waschgang dieselbe Zeile.
             if (/ is configured/.test(befund)) {
-                this.log.warn(`${deviceId}: ${befund}`);
+                this.log.warn(`${this.kennung(deviceId)}: ${befund}`);
             }
         } catch (e) {
             // Die Sammlung darf den Zyklus nie stoeren - sie ist eine Zugabe, kein Kernstueck.
-            this.log.warn(`${deviceId}: record could not be added - ${e.message}`);
+            this.log.warn(`${this.kennung(deviceId)}: record could not be added - ${e.message}`);
         }
     }
 
@@ -2053,7 +2081,7 @@ class MieleLocal extends utils.Adapter {
         }
         await this.updateStats(deviceId, eintrag);
         this.log.info(
-            `Cycle recorded (${deviceId}): ${eintrag.program || 'unknown program'}, ` +
+            `Cycle recorded (${this.kennung(deviceId)}): ${eintrag.program || 'unknown program'}, ` +
                 `${Math.round(eintrag.dauerS / 60)} min, ${eintrag.energyKwh ?? '-'} kWh, ${eintrag.waterL ?? '-'} l`,
         );
     }
@@ -3494,14 +3522,14 @@ class MieleLocal extends utils.Adapter {
             return;
         }
         if (!liste.length) {
-            this.log.warn(`${deviceId}: manual input without a record - wait for a program first`);
+            this.log.warn(`${this.kennung(deviceId)}: manual input without a record - wait for a program first`);
             return;
         }
         const werte = feld === ids.SAMMLUNG.inputEnergy ? { energyKwh: wert } : { waterL: wert };
         const neu = sammler.manuellNachtragen(liste, werte);
         await this.setStateAsync(ids.s(deviceId, 'records'), { val: JSON.stringify(neu), ack: true });
         await this.setStateAsync(ids.s(deviceId, 'progress'), { val: sammler.fortschritt(neu), ack: true });
-        this.log.info(`${deviceId}: manual input accepted (${feld} = ${wert})`);
+        this.log.info(`${this.kennung(deviceId)}: manual input accepted (${feld} = ${wert})`);
     }
 
     async ensureEcoObjects(deviceId) {
@@ -3724,10 +3752,10 @@ class MieleLocal extends utils.Adapter {
                     log: this.log,
                 });
                 this.log.info(
-                    `Enrollment ${deviceId}: SuperVision=${r.supervisionOk}, Subscriptions=[${r.subscriptions.join(' ')}]`,
+                    `Enrollment ${this.kennung(deviceId)}: SuperVision=${r.supervisionOk}, Subscriptions=[${r.subscriptions.join(' ')}]`,
                 );
             } catch (e) {
-                this.log.warn(`Enrollment for ${deviceId} failed: ${e.message}`);
+                this.log.warn(`Enrollment for ${this.kennung(deviceId)} failed: ${e.message}`);
             }
         }
     }
@@ -3803,13 +3831,15 @@ class MieleLocal extends utils.Adapter {
              */
             if (fehler && dev.erreichbar !== false) {
                 this.log.info(
-                    `${deviceId} (${dev.ip}) not reachable: ${fehler.message} - ` +
+                    `${this.kennung(deviceId)} (${dev.ip}) not reachable: ${fehler.message} - ` +
                         `still trying every ${Math.round(this.abstandFuer(dev) / 1000)} s`,
                 );
                 dev.wegSeit = Date.now();
             } else if (!fehler && dev.erreichbar === false) {
                 const min = dev.wegSeit ? Math.round((Date.now() - dev.wegSeit) / 60000) : null;
-                this.log.info(`${deviceId} (${dev.ip}) reachable again${min !== null ? ` after ${min} min` : ''}`);
+                this.log.info(
+                    `${this.kennung(deviceId)} (${dev.ip}) reachable again${min !== null ? ` after ${min} min` : ''}`,
+                );
                 dev.wegSeit = null;
             }
             dev.erreichbar = !fehler;
@@ -3941,7 +3971,7 @@ class MieleLocal extends utils.Adapter {
         }
         if (this._kontrollTaub[deviceId] === KONTROLLE_TAUB_MAX) {
             this.log.info(
-                `${deviceId}: control address ${unit}/${attr} did not answer ${KONTROLLE_TAUB_MAX} times ` +
+                `${this.kennung(deviceId)}: control address ${unit}/${attr} did not answer ${KONTROLLE_TAUB_MAX} times ` +
                     '- this model apparently does not know the range. The scan is tried anyway; ' +
                     'a 500 then only counts once the module has proven it is awake.',
             );
@@ -3977,7 +4007,7 @@ class MieleLocal extends utils.Adapter {
                         // beim naechsten Einschalten wird frisch aus dem Datenpunkt gelesen.
                         await this.scanSichern(deviceId, true);
                         delete this._scan[deviceId];
-                        this.log.info(`${deviceId}: leaf scan stopped.`);
+                        this.log.info(`${this.kennung(deviceId)}: leaf scan stopped.`);
                     }
                 },
                 warten: ms => new Promise(r => this.setTimeout(r, ms)),
@@ -4047,7 +4077,7 @@ class MieleLocal extends utils.Adapter {
                 bisher = {};
             }
             z = this._scan[deviceId] = { bisher, pauseBis: 0, fehler: 0, wachBis: 0, ungespeichert: 0, warum: '' };
-            this.log.info(`${deviceId}: leaf scan running - ${leafscan.fortschritt(bisher).text}`);
+            this.log.info(`${this.kennung(deviceId)}: leaf scan running - ${leafscan.fortschritt(bisher).text}`);
         }
         const warten = async warum => {
             if (z.warum !== warum) {
@@ -4135,7 +4165,7 @@ class MieleLocal extends utils.Adapter {
             if (!f.offen) {
                 z.warum = '';
                 await this.scanSichern(deviceId);
-                this.log.info(`${deviceId}: leaf scan finished - ${f.text}`);
+                this.log.info(`${this.kennung(deviceId)}: leaf scan finished - ${f.text}`);
                 // Kein einziges Leaf hat geantwortet: das Modul spricht kein DOP2 (localControl "no").
                 await this.localControlSetzen(deviceId);
                 await this.setStateAsync(ids.s(deviceId, 'scan'), { val: false, ack: true });
@@ -4217,7 +4247,7 @@ class MieleLocal extends utils.Adapter {
         if (neu.antwortet) {
             const umfang = neu.anzahl ? ` with ${neu.anzahl} fields` : ` (${neu.fehler})`;
             const frueher = vorher && !vorher.antwortet ? ` (before: ${vorher.status})` : '';
-            this.log.info(`${deviceId}: leaf scan - ${unit}/${attr} answers${umfang}${frueher}`);
+            this.log.info(`${this.kennung(deviceId)}: leaf scan - ${unit}/${attr} answers${umfang}${frueher}`);
             await this.scanSichern(deviceId);
         } else {
             this.log.debug(
@@ -4248,7 +4278,7 @@ class MieleLocal extends utils.Adapter {
         z.pauseBis = Date.now() + pause;
         z.schonBis = z.pauseBis + 3600000;
         this.log.info(
-            `${deviceId}: leaf scan pausing ${pause / 60000} min after connection error ${z.fehler} in a row (${grund})`,
+            `${this.kennung(deviceId)}: leaf scan pausing ${pause / 60000} min after connection error ${z.fehler} in a row (${grund})`,
         );
     }
 
@@ -4496,7 +4526,7 @@ class MieleLocal extends utils.Adapter {
         const st = await this.getStateAsync(`${deviceId}.state.status`);
         const nr = st && Number(st.val);
         if (!nr || nr === 1 || nr === 7) {
-            this.log.info(`${deviceId}: fine recording ${schluessel} ended - appliance idle`);
+            this.log.info(`${this.kennung(deviceId)}: fine recording ${schluessel} ended - appliance idle`);
             await this.setStateAsync(ids.s(deviceId, 'trendLeaf'), { val: '', ack: true });
             this.feinAbschalten(deviceId);
             return;
@@ -4616,7 +4646,8 @@ class MieleLocal extends utils.Adapter {
         if (neu <= FEIN_TAKT_MAX_MS) {
             this.feinTakt[deviceId] = neu;
             this.log.info(
-                `${deviceId}: fine recording ${schluessel} slowed down to ` + `${neu / 1000} seconds (last: ${grund}).`,
+                `${this.kennung(deviceId)}: fine recording ${schluessel} slowed down to ` +
+                    `${neu / 1000} seconds (last: ${grund}).`,
             );
             this.feinAbschalten(deviceId);
             this.feinTimer[deviceId] = this.setInterval(
@@ -4626,7 +4657,7 @@ class MieleLocal extends utils.Adapter {
             return;
         }
         this.log.warn(
-            `${deviceId}: fine recording ${schluessel} ended - no answer even at ` +
+            `${this.kennung(deviceId)}: fine recording ${schluessel} ended - no answer even at ` +
                 `${alt / 1000}-second intervals (last: ${grund}).`,
         );
         delete this.feinTakt[deviceId];
@@ -4650,7 +4681,7 @@ class MieleLocal extends utils.Adapter {
             if (!wunsch || this.feinTimer[deviceId]) {
                 continue;
             }
-            this.log.info(`${deviceId}: fine recording ${wunsch} resumed after restart`);
+            this.log.info(`${this.kennung(deviceId)}: fine recording ${wunsch} resumed after restart`);
             this.feinTimer[deviceId] = this.setInterval(
                 () => this.leafVerlaufFeinRunde(deviceId, wunsch).catch(() => {}),
                 20000,
@@ -4669,7 +4700,7 @@ class MieleLocal extends utils.Adapter {
             if (!st || st.val !== true) {
                 continue;
             }
-            this.log.info(`${deviceId}: leaf scan resumed after restart`);
+            this.log.info(`${this.kennung(deviceId)}: leaf scan resumed after restart`);
             this.scanPlanerStarten();
         }
     }
@@ -4841,7 +4872,7 @@ class MieleLocal extends utils.Adapter {
         }
 
         this.log.info(
-            `${deviceId}: switched on - starting the leaf search ` +
+            `${this.kennung(deviceId)}: switched on - starting the leaf search ` +
                 `(${leafscan.adressen().length} addresses, runs over many passes).`,
         );
         await this.ensureSammlungObjects(deviceId, true);
@@ -4898,14 +4929,17 @@ class MieleLocal extends utils.Adapter {
                 }
                 this.feinFehler[geraet] = 0;
                 this.feinTakt[geraet] = FEIN_TAKT_MS;
-                this.log.info(`${geraet}: fine recording ${wunsch} running, every ` + `${FEIN_TAKT_MS / 1000} seconds`);
+                this.log.info(
+                    `${this.kennung(geraet)}: fine recording ${wunsch} running, every ` +
+                        `${FEIN_TAKT_MS / 1000} seconds`,
+                );
                 this.leafVerlaufFeinRunde(geraet, wunsch).catch(() => {});
                 this.feinTimer[geraet] = this.setInterval(
                     () => this.leafVerlaufFeinRunde(geraet, wunsch).catch(() => {}),
                     FEIN_TAKT_MS,
                 );
             } else {
-                this.log.info(`${geraet}: fine recording switched off`);
+                this.log.info(`${this.kennung(geraet)}: fine recording switched off`);
             }
             return;
         }
@@ -5217,11 +5251,11 @@ class MieleLocal extends utils.Adapter {
             try {
                 status = await dev.api.put(res, rumpf);
             } catch (e) {
-                this.log.warn(`Device clock ${deviceId}: setting the time failed (${e.message})`);
+                this.log.warn(`Device clock ${this.kennung(deviceId)}: setting the time failed (${e.message})`);
                 continue;
             }
             if (status < 200 || status >= 300) {
-                this.log.warn(`Device clock ${deviceId}: setting the time failed (HTTP ${status})`);
+                this.log.warn(`Device clock ${this.kennung(deviceId)}: setting the time failed (HTTP ${status})`);
                 continue;
             }
             let danach = null;
@@ -5236,7 +5270,7 @@ class MieleLocal extends utils.Adapter {
             const vz = abweichungS > 0 ? '+' : '';
             const nachher = danach === null ? '' : ` - deviation now ${danach} s`;
             this.log.info(
-                `Device clock ${deviceId}: was ${vorher} (${vz}${abweichungS} s against local time ${zone}), set to local time${nachher}`,
+                `Device clock ${this.kennung(deviceId)}: was ${vorher} (${vz}${abweichungS} s against local time ${zone}), set to local time${nachher}`,
             );
             await this.setStateAsync(`${deviceId}.info.timeSync.lastSet`, { val: Date.now(), ack: true });
         }
