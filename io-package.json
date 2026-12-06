@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "miele-local",
-    "version": "0.7.2",
+    "version": "0.7.3",
     "titleLang": {
       "en": "Miele@local",
       "de": "Miele@local",
@@ -52,6 +52,19 @@
     "readme": "https://github.com/SmarthomeElektroniker/ioBroker.miele-local/blob/main/README.md",
     "loglevel": "info",
     "news": {
+      "0.7.3": {
+        "en": "Programme phases that are in no known table (e.g. 11000 on the tumble dryer TE100CWP) are reported once per appliance and value in the log; the raw value stays in state.programPhase, no name is invented. Phase tables updated from Home Assistant: dryer 525 (hygiene drying), washing machine 11052 (paused) and 11053 (cancelled) (thanks Merlin123)",
+        "de": "Programmphasen, die in keiner bekannten Tabelle stehen (z. B. 11000 beim Trockner TE100CWP), werden einmal je Gerät und Wert im Log gemeldet; der Rohwert bleibt in state.programPhase, ein Name wird nicht erfunden. Phasentabellen nach Home Assistant ergänzt: Trockner 525 (Hygienetrocknen), Waschmaschine 11052 (pausiert) und 11053 (abgebrochen) (danke Merlin123)",
+        "ru": "Фазы программы, которых нет ни в одной известной таблице (например, 11000 у сушильной машины TE100CWP), один раз для каждого прибора и значения записываются в журнал; исходное значение остаётся в state.programPhase, название не придумывается. Таблицы фаз дополнены по Home Assistant: сушильная машина 525 (гигиеническая сушка), стиральная машина 11052 (приостановлено) и 11053 (отменено) (спасибо Merlin123)",
+        "pt": "As fases de programa que não constam de nenhuma tabela conhecida (p. ex. 11000 no secador TE100CWP) são registadas uma vez por aparelho e valor no registo; o valor bruto fica em state.programPhase, nenhum nome é inventado. Tabelas de fases completadas a partir do Home Assistant: secador 525 (secagem higiénica), máquina de lavar 11052 (em pausa) e 11053 (anulado) (obrigado Merlin123)",
+        "nl": "Programmafasen die in geen enkele bekende tabel staan (bijv. 11000 bij de droger TE100CWP) worden één keer per apparaat en waarde in het logboek gemeld; de ruwe waarde blijft in state.programPhase, er wordt geen naam verzonnen. Fasetabellen aangevuld volgens Home Assistant: droger 525 (hygiënisch drogen), wasmachine 11052 (gepauzeerd) en 11053 (geannuleerd) (dank aan Merlin123)",
+        "fr": "Les phases de programme absentes de toute table connue (p. ex. 11000 sur le sèche-linge TE100CWP) sont signalées une fois par appareil et par valeur dans le journal ; la valeur brute reste dans state.programPhase, aucun nom n'est inventé. Tables de phases complétées d'après Home Assistant : sèche-linge 525 (séchage hygiène), lave-linge 11052 (en pause) et 11053 (annulé) (merci Merlin123)",
+        "it": "Le fasi di programma che non compaiono in nessuna tabella nota (ad es. 11000 sull'asciugatrice TE100CWP) vengono segnalate una volta per apparecchio e valore nel log; il valore grezzo resta in state.programPhase, nessun nome viene inventato. Tabelle delle fasi integrate secondo Home Assistant: asciugatrice 525 (asciugatura igienizzante), lavatrice 11052 (in pausa) e 11053 (annullato) (grazie Merlin123)",
+        "es": "Las fases de programa que no figuran en ninguna tabla conocida (p. ej. 11000 en la secadora TE100CWP) se notifican una vez por aparato y valor en el registro; el valor bruto permanece en state.programPhase, no se inventa ningún nombre. Tablas de fases completadas según Home Assistant: secadora 525 (secado higiénico), lavadora 11052 (en pausa) y 11053 (cancelado) (gracias Merlin123)",
+        "pl": "Fazy programu, których nie ma w żadnej znanej tabeli (np. 11000 w suszarce TE100CWP), są zgłaszane w dzienniku raz dla każdego urządzenia i wartości; surowa wartość pozostaje w state.programPhase, nazwa nie jest wymyślana. Tabele faz uzupełnione według Home Assistant: suszarka 525 (suszenie higieniczne), pralka 11052 (wstrzymano) i 11053 (anulowano) (dzięki Merlin123)",
+        "uk": "Фази програми, яких немає в жодній відомій таблиці (наприклад, 11000 у сушильної машини TE100CWP), один раз для кожного приладу й значення записуються до журналу; сире значення лишається в state.programPhase, назва не вигадується. Таблиці фаз доповнено за Home Assistant: сушильна машина 525 (гігієнічне сушіння), пральна машина 11052 (призупинено) і 11053 (скасовано) (дякую Merlin123)",
+        "zh-cn": "不在任何已知表格中的程序阶段（例如烘干机 TE100CWP 的 11000）会按设备和数值在日志中报告一次；原始值保留在 state.programPhase 中，不会臆造名称。按 Home Assistant 补充了阶段表：烘干机 525（卫生烘干）、洗衣机 11052（已暂停）和 11053（已取消）（感谢 Merlin123）"
+      },
       "0.7.2": {
         "en": "The ports of the push listener and the Miele time server are reported to js-controller 8 once they listen; js-controller lists them per host and warns when a port is used twice (thanks GermanBluefox)",
         "de": "Die Ports des Push-Empfängers und des Miele-Zeitdienstes werden an den js-controller 8 gemeldet, sobald sie lauschen; der js-controller führt sie je Host auf und warnt, wenn ein Port doppelt belegt ist (danke GermanBluefox)",
@@ -129,19 +142,6 @@
         "pl": "Karty nie pokazują przycisków poleceń (nawet Włącz ani światła), dopóki urządzenie jest nieosiągalne lub adapter zatrzymany; nowe punkty danych control.canLightOn/canLightOff. Teksty niemieckie: fan_plus to teraz „Heißluft plus”, program automatic „Automatik”, stopnie suszenia 4–7 poprawione – skrypty porównujące niemieckie stany …Text trzeba dostosować. Francuski: Wyłącz „Éteindre”, Stop „Arrêter”",
         "uk": "Картки не показують кнопок команд (навіть «Увімк.» і світла), поки прилад недоступний або адаптер зупинено; нові точки даних control.canLightOn/canLightOff. Німецькі тексти: fan_plus тепер «Heißluft plus», програма automatic «Automatik», ступені сушіння 4–7 виправлено – скрипти, що порівнюють німецькі стани …Text, слід змінити. Французька: «Вимк.» = «Éteindre», «Стоп» = «Arrêter»",
         "zh-cn": "设备不可达或适配器停止时，卡片不再显示任何命令按钮（包括开机和灯光）；新增数据点 control.canLightOn/canLightOff。德语文本：fan_plus 改为「Heißluft plus」，程序 automatic 改为「Automatik」，烘干程度 4–7 已更正——比较德语 …Text 数据点的脚本需要调整。法语：关机为「Éteindre」，停止为「Arrêter」"
-      },
-      "0.5.1": {
-        "en": "Device manager cards show status, programme, phase, programme type and drying step in the system language of ioBroker (all 11 languages; programme names from the Home Assistant translations, otherwise English). The …Text states stay unchanged. Descriptions of control.can* and state.progress in all languages",
-        "de": "Gerätekarten im Device-Manager zeigen Status, Programm, Phase, Programmart und Trockenstufe in der Systemsprache des ioBroker (alle 11 Sprachen; Programmnamen aus den Home-Assistant-Übersetzungen, sonst Englisch). Die …Text-Datenpunkte bleiben unverändert. Beschreibungen von control.can* und state.progress in allen Sprachen",
-        "ru": "Карточки в диспетчере устройств показывают статус, программу, фазу, тип программы и степень сушки на системном языке ioBroker (все 11 языков; названия программ из переводов Home Assistant, иначе на английском). Точки данных …Text не изменились. Описания control.can* и state.progress на всех языках",
-        "pt": "Os cartões do gestor de dispositivos mostram estado, programa, fase, tipo de programa e nível de secagem no idioma do sistema do ioBroker (todos os 11 idiomas; nomes de programas das traduções do Home Assistant, caso contrário em inglês). Os estados …Text ficam inalterados. Descrições de control.can* e state.progress em todos os idiomas",
-        "nl": "Kaarten in de apparaatbeheerder tonen status, programma, fase, programmatype en droogstand in de systeemtaal van ioBroker (alle 11 talen; programmanamen uit de Home Assistant-vertalingen, anders Engels). De …Text-datapunten blijven ongewijzigd. Beschrijvingen van control.can* en state.progress in alle talen",
-        "fr": "Les cartes du gestionnaire d'appareils affichent l'état, le programme, la phase, le type de programme et le niveau de séchage dans la langue système d'ioBroker (les 11 langues ; noms de programmes issus des traductions de Home Assistant, sinon en anglais). Les états …Text restent inchangés. Descriptions de control.can* et state.progress dans toutes les langues",
-        "it": "Le schede del gestore dispositivi mostrano stato, programma, fase, tipo di programma e grado di asciugatura nella lingua di sistema di ioBroker (tutte le 11 lingue; nomi dei programmi dalle traduzioni di Home Assistant, altrimenti in inglese). Gli stati …Text restano invariati. Descrizioni di control.can* e state.progress in tutte le lingue",
-        "es": "Las tarjetas del gestor de dispositivos muestran estado, programa, fase, tipo de programa y nivel de secado en el idioma del sistema de ioBroker (los 11 idiomas; nombres de programas de las traducciones de Home Assistant, si no en inglés). Los estados …Text no cambian. Descripciones de control.can* y state.progress en todos los idiomas",
-        "pl": "Karty w menedżerze urządzeń pokazują status, program, fazę, rodzaj programu i stopień suszenia w języku systemowym ioBroker (wszystkie 11 języków; nazwy programów z tłumaczeń Home Assistant, w przeciwnym razie po angielsku). Punkty danych …Text pozostają bez zmian. Opisy control.can* i state.progress we wszystkich językach",
-        "uk": "Картки в диспетчері пристроїв показують статус, програму, фазу, тип програми та ступінь сушіння системною мовою ioBroker (усі 11 мов; назви програм з перекладів Home Assistant, інакше англійською). Точки даних …Text не змінено. Описи control.can* і state.progress усіма мовами",
-        "zh-cn": "设备管理器卡片以 ioBroker 系统语言显示状态、程序、阶段、程序类型和烘干程度（全部 11 种语言；程序名称来自 Home Assistant 的翻译，否则为英文）。…Text 数据点保持不变。control.can* 和 state.progress 的说明提供所有语言版本"
       }
     },
     "mode": "daemon",

@@ -17,6 +17,7 @@ const einschalten = require('./lib/einschalten');
 const takt = require('./lib/takt');
 const cloud = require('./lib/cloud');
 const objdef = require('./lib/objects');
+const enums = require('./lib/enums');
 const namen = require('./lib/names');
 const ecoRegel = require('./lib/eco');
 const sammler = require('./lib/sammler');
@@ -1009,6 +1010,32 @@ class MieleLocal extends utils.Adapter {
     }
 
     /**
+     * Eine Programmphase, die in keiner Tabelle steht, einmal je Geraet und Wert ins Log
+     * schreiben (info). Der Rohwert steht weiter in state.programPhase, der Text bleibt
+     * "Phase <Wert>" - einen Namen erfindet der Adapter nicht (siehe enums.phaseUnbekannt).
+     *
+     * @param {string} deviceId Seriennummer
+     * @param {number|null} deviceType Miele-Geraetetyp
+     * @param {number|string|null|undefined} phase Rohwert ProgramPhase aus /State
+     */
+    unbekanntePhaseMelden(deviceId, deviceType, phase) {
+        if (!enums.phaseUnbekannt(deviceType, phase)) {
+            return;
+        }
+        this._unbekanntePhasen = this._unbekanntePhasen || new Set();
+        const schluessel = `${deviceId}|${phase}`;
+        if (this._unbekanntePhasen.has(schluessel)) {
+            return;
+        }
+        this._unbekanntePhasen.add(schluessel);
+        this.log.info(
+            `${this.kennung(deviceId)}: programme phase ${phase} is not in any known Miele phase table ` +
+                `(device type ${deviceType}) - state.programPhase keeps the raw value. ` +
+                'If you know what the appliance shows in this phase, please report it.',
+        );
+    }
+
+    /**
      * Ein Geraet im Protokoll benennen, ohne die Seriennummer auszuschreiben.
      *
      * Debug-Zeilen landen in Forenbeitraegen und Fehlerberichten. Die Seriennummer identifiziert
@@ -1157,6 +1184,7 @@ class MieleLocal extends utils.Adapter {
         if (statusVal != null) {
             await this.leafScanBeimEinschalten(deviceId, statusVorher, statusVal);
         }
+        this.unbekanntePhaseMelden(deviceId, ctx.deviceType, state.ProgramPhase);
 
         // Zeitvorwahl: das Geraet meldet nur die Restdauer bis zum Start ([7,20] = in 7:20).
         // Sie wird vor dem Programmende ausgewertet, denn wartet das Geraet noch, faengt die
