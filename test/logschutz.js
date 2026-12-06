@@ -110,6 +110,6 @@ describe('Log-Schutz im Adapter', () => {
 
     it('onReady hängt den Schutz als Erstes ein', () => {
         const quelle = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
-        expect(quelle).to.match(/async onReady\(\) \{\n\s+this\.logSchuetzen\(\);/);
+        expect(quelle).to.match(/async onReady\(\) \{\r?\n\s+this\.logSchuetzen\(\);/);
     });
 });
