@@ -651,9 +651,13 @@ class MieleLocal extends utils.Adapter {
             if (ident) {
                 await this.applyIdent(deviceId, ident);
             }
-            const cat = objdef.deviceCategory(deviceType);
             this.log.info(
-                `Device detected: ${cat ? `${cat} - ` : ''}${objdef.modellKurz(techType) || 'unknown'} (${deviceId}) @ ${f.ip}`,
+                objdef.erkanntText({
+                    kategorie: objdef.deviceCategory(deviceType),
+                    techType,
+                    deviceId,
+                    ip: f.ip,
+                }),
             );
         }
     }
@@ -1049,7 +1053,7 @@ class MieleLocal extends utils.Adapter {
         const dev = this.devices && this.devices[deviceId];
         // modellKurz: manche Geraete haengen die Fabrikationsnummer an TechType an (TE100CWP).
         const modell = (dev && objdef.modellKurz(dev.techType)) || 'appliance';
-        return `${modell} …${String(deviceId).slice(-4)}`;
+        return `${modell} ${objdef.serieKurz(deviceId)}`;
     }
 
     /** /State-Objekt in ioBroker-States übernehmen. */

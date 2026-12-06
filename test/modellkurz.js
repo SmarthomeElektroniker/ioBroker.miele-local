@@ -44,3 +44,28 @@ describe('stateDiagnose', () => {
         expect(objdef.stateDiagnose(undefined)).to.equal('');
     });
 });
+
+describe('Seriennummer im info-Log gekürzt (0.7.3)', () => {
+    it('serieKurz: nur die letzten vier Stellen', () => {
+        expect(objdef.serieKurz('000203331746')).to.equal('…1746');
+        expect(objdef.serieKurz(null)).to.equal('…');
+    });
+
+    it('"Device detected" nennt Modell und …1234, nicht die volle Nummer', () => {
+        const zeile = objdef.erkanntText({
+            kategorie: 'Trockner',
+            techType: 'TE100CWP 000212345678',
+            deviceId: '000144444444',
+            ip: '192.0.2.11',
+        });
+        expect(zeile).to.equal('Device detected: Trockner - TE100CWP (…4444) @ 192.0.2.11');
+        expect(zeile).not.to.include('000144444444');
+        expect(zeile).not.to.include('000212345678');
+    });
+
+    it('ohne Kategorie und TechType', () => {
+        expect(objdef.erkanntText({ techType: '', deviceId: '000155555555', ip: '192.0.2.12' })).to.equal(
+            'Device detected: unknown (…5555) @ 192.0.2.12',
+        );
+    });
+});
