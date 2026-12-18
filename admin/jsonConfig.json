@@ -103,6 +103,16 @@
                     "lg": 4,
                     "xl": 4
                 },
+                "_pcHint": {
+                    "type": "staticText",
+                    "newLine": true,
+                    "text": "Do this on a computer in a desktop browser (Chrome, Edge, Brave or Firefox). You do not need a phone or the Miele app, only the email address and password of your Miele account. \"miele://\" below only describes the form of the address the sign-in ends with.",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "_step1": {
                     "type": "staticText",
                     "newLine": true,

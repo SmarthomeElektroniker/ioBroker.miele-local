@@ -22,7 +22,8 @@ Programm mitsamt Verbrauch mit und startet, stoppt und pausiert die Geräte, wen
 ## Schnellstart
 
 1. Adapter installieren und eine Instanz anlegen.
-2. Im Reiter **Anmeldung** das Land wählen und den drei Schritten unten folgen.
+2. Im Reiter **Anmeldung** das Land wählen und den drei Schritten unten folgen – am Rechner im
+   Browser, ein Handy wird nicht gebraucht.
 3. Die abgefangene `miele://…`-Adresse einfügen und auf **GroupKey ermitteln** klicken.
 4. Speichern. Der Adapter findet die Geräte und legt ihre Datenpunkte an.
 
@@ -31,9 +32,13 @@ IP-Adressen im Reiter **Geräte** von Hand eintragen. Siehe [Netz](#netz-ports-d
 
 ### Die Anmeldung, Schritt für Schritt
 
-Die letzte Adresse benutzt das `miele://`-Schema der Handy-App. Browser am Rechner können sie
-nicht öffnen, deshalb bleibt die Seite bei einem drehenden Rad stehen und man liest die Adresse
-selbst aus dem Browser heraus.
+**Die Anmeldung läuft komplett am Rechner im Browser** (Chrome, Edge, Brave oder Firefox). Ein Handy
+oder die Miele-App wird dafür nicht gebraucht, nur E-Mail-Adresse und Passwort des Miele-Kontos.
+
+Die letzte Adresse der Anmeldung beginnt mit `miele://` – diese Form ist eigentlich für die
+Handy-App gedacht, man braucht die App dafür aber nicht. Browser am Rechner können solche
+Adressen nicht öffnen, deshalb bleibt die Seite bei einem drehenden Rad stehen und man liest die
+Adresse selbst aus dem Browser heraus.
 
 1. **Entwicklertools vorbereiten.** Auf **Login-Seite öffnen** klicken – ein neuer Reiter geht auf.
    Dort **F12** drücken, auf **Netzwerk** wechseln und das Protokoll behalten:
@@ -404,6 +409,7 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 -->
 ### **WORK IN PROGRESS**
 - (SmarthomeElektroniker) Neuer Datenpunkt `info.unreachable` je Gerät (Rolle `indicator.maintenance.unreach`), immer die Umkehrung von `info.connected`. Der Type-Detector, den vis und iot nutzen, wertet die Rolle `indicator.reachable` nicht mehr aus; `info.connected` bleibt für bestehende Skripte unverändert (Issue #34)
+- (SmarthomeElektroniker) Anmeldehilfe (Reiter Anmeldung und README): steht jetzt gleich am Anfang, dass die Anmeldung am Rechner im Browser läuft und weder Handy noch Miele-App nötig sind. Danke an deta
 
 ### 0.7.3 (2026-12-06)
 - (SmarthomeElektroniker) Programmphasen, die in keiner bekannten Tabelle stehen, meldet der Adapter jetzt einmal je Gerät und Wert im Log (info), z. B. 11000, die der Trockner TE100CWP vom Einschalten bis zum Programmende meldet. Der Rohwert bleibt in `state.programPhase`, der Text lautet „Phase 11000“ – einen Namen erfindet der Adapter nicht. Wer weiß, was sein Gerät in so einer Phase anzeigt, meldet es gern. Danke an Merlin123
