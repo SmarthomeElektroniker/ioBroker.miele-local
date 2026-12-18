@@ -648,7 +648,7 @@ class MieleLocal extends utils.Adapter {
                     this.log.debug(`${deviceId}: collection objects - ${e.message}`),
                 );
             }
-            await this.setStateAsync(`${deviceId}.info.connected`, { val: true, ack: true });
+            await this.verbundenSetzen(deviceId, true);
             if (ident) {
                 await this.applyIdent(deviceId, ident);
             }
@@ -891,6 +891,27 @@ class MieleLocal extends utils.Adapter {
     }
 
     /**
+     * info.connected und seinen Begleiter info.unreachable gemeinsam schreiben.
+     *
+     * info.unreachable (Rolle indicator.maintenance.unreach) ist immer die Umkehrung von
+     * info.connected (indicator.reachable). Der Type-Detector, den vis und iot nutzen, wertet
+     * indicator.reachable nicht mehr aus (Issue #34); connected bleibt fuer bestehende Skripte.
+     *
+     * @param {string} deviceId Geraete-ID
+     * @param {boolean} verbunden ob das Geraet gerade antwortet
+     * @param {object} [opt] Optionen
+     * @param {boolean} [opt.nurAenderung] nur schreiben, wenn sich der Wert aendert
+     * @param {boolean} [opt.mitBegleiter] info.unreachable mitschreiben (Vorgabe true)
+     */
+    async verbundenSetzen(deviceId, verbunden, opt = {}) {
+        const schreib = (opt.nurAenderung ? this.setStateChangedAsync : this.setStateAsync).bind(this);
+        await schreib(`${deviceId}.info.connected`, { val: !!verbunden, ack: true });
+        if (opt.mitBegleiter !== false) {
+            await schreib(`${deviceId}.info.unreachable`, { val: !verbunden, ack: true });
+        }
+    }
+
+    /**
      * Geraete aus dem Objektbaum, die beim Start nicht gefunden wurden: nicht verbunden, keine
      * Knoepfe (seit 0.5.2). Ohne das blieb nach einem Absturz info.connected auf true, und nach
      * jedem Neustart standen die control.can*-Werte vom letzten Lauf - die Karte zeigte dann
@@ -911,7 +932,10 @@ class MieleLocal extends utils.Adapter {
                 continue;
             }
             if (await this.getObjectAsync(`${deviceId}.info.connected`)) {
-                await this.setStateChangedAsync(`${deviceId}.info.connected`, { val: false, ack: true });
+                // Begleiter nur, wenn er schon existiert: Geraete, die seit einer Version vor
+                // info.unreachable nicht mehr aufgetaucht sind, bekommen keinen Rumpf-Datenpunkt.
+                const mitBegleiter = !!(await this.getObjectAsync(`${deviceId}.info.unreachable`));
+                await this.verbundenSetzen(deviceId, false, { nurAenderung: true, mitBegleiter });
             }
             await angebotLeeren(this, deviceId);
         }
@@ -3799,7 +3823,7 @@ class MieleLocal extends utils.Adapter {
                         await this.extendedStateDiagnose(deviceId, state).catch(e =>
                             this.log.debug(`State ${this.kennung(deviceId)}: ExtendedState - ${e.message}`),
                         );
-                        await this.setStateAsync(`${deviceId}.info.connected`, { val: true, ack: true });
+                        await this.verbundenSetzen(deviceId, true);
                         ok = true;
                     }
                     fehler = null;
@@ -3816,7 +3840,7 @@ class MieleLocal extends utils.Adapter {
                 }
             }
             if (fehler) {
-                await this.setStateAsync(`${deviceId}.info.connected`, { val: false, ack: true });
+                await this.verbundenSetzen(deviceId, false);
                 // Nicht erreichbar: keine Knoepfe auf der Karte, bis das Geraet wieder antwortet.
                 await this.angebotAktualisieren(deviceId, false).catch(() => {});
             }
@@ -5493,7 +5517,7 @@ class MieleLocal extends utils.Adapter {
             }
             await this.setStateAsync('info.connection', { val: false, ack: true });
             for (const deviceId of Object.keys(this.devices || {})) {
-                await this.setStateAsync(`${deviceId}.info.connected`, { val: false, ack: true });
+                await this.verbundenSetzen(deviceId, false);
                 // Ohne Adapter wird nichts ausgefuehrt - die Karten sollen auch keine Knoepfe zeigen.
                 await angebotLeeren(this, deviceId);
             }

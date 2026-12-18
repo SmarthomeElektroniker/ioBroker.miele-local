@@ -139,6 +139,12 @@ selbst neue Werte meldet, gelten wieder die Gerätewerte.
 `pollErrors`, `pollRetries`, `pollErrorRate`. In `lastError` steht, woran die letzte Anfrage
 scheiterte.
 
+`connected` ist true, solange das WLAN-Modul des Geräts antwortet. Bei den bisher bekannten Geräten
+bleibt das Modul erreichbar, wenn das Gerät ausgeschaltet ist; `connected` bleibt dann true. Ob das Gerät
+an oder aus ist, zeigt `state.status`, soweit das Gerät es meldet. `unreachable` ist immer die
+Umkehrung von `connected` (Rolle `indicator.maintenance.unreach`, die der Type-Detector von vis
+und iot auswertet).
+
 `localControl` wird aus `xkmType` abgeleitet und zeigt sofort, ob das Gerät lokal steuerbar ist:
 `no` für die read-only-Klasse EK057 (jeder DOP2-Schreibbefehl antwortet mit 404), `yes` für die
 Klasse EK057S (DOP2 und Befehle werden angenommen), `unknown` für andere oder fehlende Modultypen.
@@ -396,6 +402,9 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (SmarthomeElektroniker) Neuer Datenpunkt `info.unreachable` je Gerät (Rolle `indicator.maintenance.unreach`), immer die Umkehrung von `info.connected`. Der Type-Detector, den vis und iot nutzen, wertet die Rolle `indicator.reachable` nicht mehr aus; `info.connected` bleibt für bestehende Skripte unverändert (Issue #34)
+
 ### 0.7.3 (2026-12-06)
 - (SmarthomeElektroniker) Programmphasen, die in keiner bekannten Tabelle stehen, meldet der Adapter jetzt einmal je Gerät und Wert im Log (info), z. B. 11000, die der Trockner TE100CWP vom Einschalten bis zum Programmende meldet. Der Rohwert bleibt in `state.programPhase`, der Text lautet „Phase 11000“ – einen Namen erfindet der Adapter nicht. Wer weiß, was sein Gerät in so einer Phase anzeigt, meldet es gern. Danke an Merlin123
 - (SmarthomeElektroniker) Phasentabellen nach Home Assistant ergänzt: Trockner 525 (Hygienetrocknen), Waschmaschine 11052 (pausiert) und 11053 (abgebrochen), samt deutschen Namen und den Übersetzungen für die Gerätekarten

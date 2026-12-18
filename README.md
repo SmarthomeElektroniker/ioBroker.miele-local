@@ -135,6 +135,12 @@ values apply again.
 `localControl`, `protocolVersion`, `operatingHours`, and the poll counters `pollTotal`,
 `pollErrors`, `pollRetries`, `pollErrorRate`. `lastError` holds the reason the last request failed.
 
+`connected` is true while the Wi-Fi module of the appliance answers. On the appliances known so far
+the module stays reachable when the appliance is switched off, so `connected` stays true; whether the
+appliance is on or off is shown by `state.status`, as far as the appliance reports it.
+`unreachable` is always the inverse of `connected` (role `indicator.maintenance.unreach`, used by
+the type detector of vis and iot).
+
 `localControl` is derived from `xkmType` and tells you at a glance whether the appliance can be
 controlled locally: `no` for the read-only EK057 class (every DOP2 write answers 404), `yes` for
 the EK057S class (DOP2 and commands accepted), `unknown` for other or missing module types. If the
@@ -380,6 +386,9 @@ engineering work of the projects `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (SmarthomeElektroniker) New state `info.unreachable` per appliance (role `indicator.maintenance.unreach`), always the inverse of `info.connected`. The type detector used by vis and iot no longer evaluates the role `indicator.reachable`; `info.connected` stays unchanged for existing scripts (issue #34)
+
 ### 0.7.3 (2026-12-06)
 - (SmarthomeElektroniker) Programme phases that are in no known table are now reported once per appliance and value in the log (info), e.g. 11000, which the tumble dryer TE100CWP reports from switching on until the end of the programme. The raw value stays in `state.programPhase`, the text reads „Phase 11000“ - the adapter does not invent a name. If you know what your appliance shows in such a phase, please report it. Thanks to Merlin123
 - (SmarthomeElektroniker) Phase tables updated from Home Assistant: tumble dryer 525 (hygiene drying), washing machine 11052 (paused) and 11053 (cancelled), including German names and the translations for the device cards
