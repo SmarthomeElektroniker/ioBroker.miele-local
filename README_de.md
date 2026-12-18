@@ -407,7 +407,7 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.7.4 (2026-12-18)
 - (SmarthomeElektroniker) Neuer Datenpunkt `info.unreachable` je Gerät (Rolle `indicator.maintenance.unreach`), immer die Umkehrung von `info.connected`. Der Type-Detector, den vis und iot nutzen, wertet die Rolle `indicator.reachable` nicht mehr aus; `info.connected` bleibt für bestehende Skripte unverändert (Issue #34)
 - (SmarthomeElektroniker) Anmeldehilfe (Reiter Anmeldung und README): steht jetzt gleich am Anfang, dass die Anmeldung am Rechner im Browser läuft und weder Handy noch Miele-App nötig sind. Danke an deta
 
