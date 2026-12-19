@@ -110,4 +110,45 @@ describe('Steuerbefehle', () => {
         expect(gesetzt[0].c).to.match(/2026-08-25/);
         expect(logs.some(([, m]) => m.includes('not sent'))).to.equal(true);
     });
+    describe('Kochfelder werden nie geschaltet (Issue #35)', () => {
+        for (const art of [14, 27, 74]) {
+            for (const sub of ['powerOn', 'powerOff', 'start', 'stop', 'lightOn']) {
+                it(`Art ${art}, ${sub}: nichts gesendet, Abschluss mit q=0x11`, async () => {
+                    let gesendet = false;
+                    const { ctx, gesetzt } = umgebung({ put: async () => ((gesendet = true), 204) });
+                    ctx.devices['000111111111'].deviceType = art;
+                    const id = `miele-local.0.000111111111.control.${sub}`;
+                    await befehle.verarbeiten(
+                        ctx,
+                        { id, deviceId: '000111111111', sub, val: true },
+                        {
+                            senden: () => ctx.put(),
+                            schalten: async () => ((gesendet = true), { angenommen: true }),
+                        },
+                    );
+                    expect(gesendet).to.equal(false);
+                    expect(gesetzt[0]).to.include({ id, val: false, ack: true, q: 0x11 });
+                    expect(gesetzt[0].c).to.match(/hob/);
+                });
+            }
+        }
+
+        it('Art unbekannt im Geraeteeintrag: info.deviceType 27 sperrt ebenfalls', async () => {
+            let gesendet = false;
+            const { ctx, gesetzt } = umgebung({ put: async () => ((gesendet = true), 204) });
+            ctx.getStateAsync = async id => (id.endsWith('info.deviceType') ? { val: 27 } : null);
+            await befehl(ctx);
+            expect(gesendet).to.equal(false);
+            expect(gesetzt[0].c).to.match(/hob/);
+        });
+
+        it('andere Arten (Waschmaschine 1, Backofen 12, Mikrowelle 16) senden weiter', async () => {
+            for (const art of [1, 12, 16]) {
+                const { ctx, gesetzt } = umgebung({ put: async () => 204 });
+                ctx.devices['000111111111'].deviceType = art;
+                await befehl(ctx);
+                expect(gesetzt[0]).to.deep.equal({ id: ID, val: false, ack: true });
+            }
+        });
+    });
 });
