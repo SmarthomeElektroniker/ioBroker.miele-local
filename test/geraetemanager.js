@@ -41,8 +41,14 @@ function objekte({ neu = true } = {}) {
             for (const sub of NEU) {
                 m.set(`${geraet}.${sub}`, { type: 'state', common: { name: sub, type: 'boolean' } });
             }
-            m.set(`${geraet}.state.progress`, { type: 'state', common: { name: 'Progress', type: 'number', unit: '%' } });
-            m.set(`${geraet}.state.remainingEstimated`, { type: 'state', common: { name: 'Estimated', type: 'boolean' } });
+            m.set(`${geraet}.state.progress`, {
+                type: 'state',
+                common: { name: 'Progress', type: 'number', unit: '%' },
+            });
+            m.set(`${geraet}.state.remainingEstimated`, {
+                type: 'state',
+                common: { name: 'Estimated', type: 'boolean' },
+            });
         }
     }
     return m;
@@ -277,6 +283,13 @@ describe('Geräte-Manager', () => {
         // Kuehlschrank und Kochfeld werden nicht geschaltet und haben keine Programme
         expect(a(19, 1)).to.deep.equal([]);
         expect(a(25, 1)).to.deep.equal([]);
+        // Induktionskochfeld (27, Issue #35: KMDA7876 lief als Mikrowelle) und Kochfeld mit
+        // Dunstabzug (74): kein Ein/Aus, kein Start, kein Licht
+        expect(a(27, 1)).to.deep.equal([]);
+        expect(a(27, 5, true)).to.deep.equal([]);
+        expect(a(74, 1)).to.deep.equal([]);
+        // Saugroboter (23) hat kein Licht - frueher stand er hier als Dunstabzug
+        expect(a(23, 1)).to.not.include('lightOn');
         // Kaffeevollautomat: nur Ein/Aus
         expect(a(17, 1)).to.deep.equal(['powerOn']);
         expect(a(17, 3)).to.deep.equal(['powerOff']);
@@ -301,7 +314,8 @@ describe('Geräte-Manager', () => {
 
     it('angebotLeeren: alle control.can* auf false, auch das Licht', async () => {
         const a = adapter();
-        a.getObjectAsync = async id => BAUM[`${NS}.${id}`] || (NEU.some(n => id.endsWith(n)) ? { type: 'state' } : null);
+        a.getObjectAsync = async id =>
+            BAUM[`${NS}.${id}`] || (NEU.some(n => id.endsWith(n)) ? { type: 'state' } : null);
         a.setStateChangedAsync = a.setStateAsync;
         await gm.angebotLeeren(a, OFEN);
         const ids = a.geschrieben.map(g => g.id);
@@ -333,7 +347,9 @@ describe('Geräte-Manager', () => {
             // Eingriffe in den Betrieb werden bestaetigt, das Licht nicht.
             expect(!!a.confirmation, a.id).to.equal(!a.id.startsWith('light'));
         }
-        expect(k.actions.find(a => a.id === 'start').confirmation.de).to.equal('„Programm starten“ jetzt an das Gerät senden?');
+        expect(k.actions.find(a => a.id === 'start').confirmation.de).to.equal(
+            '„Programm starten“ jetzt an das Gerät senden?',
+        );
         // jeder Knopf ist eine Statusanzeige mit Beschriftung; die Aktion steht damit nicht noch im Fuss
         expect(k.indicators.map(i => i.actionId)).to.deep.equal(k.actions.map(a => a.id));
         for (const i of k.indicators) {
@@ -365,7 +381,14 @@ describe('Geräte-Manager', () => {
 
     it('Licht ohne control.canLight* (ältere Objekte): ein Umschalter an state.light', () => {
         const ohne = new Map([...objekte()].filter(([id]) => !/canLight/.test(id)));
-        const k = gm.karte({ ns: NS, id: OFEN, obj: BAUM[`${NS}.${OFEN}`], objekte: ohne, deviceType: 12, steuerung: true });
+        const k = gm.karte({
+            ns: NS,
+            id: OFEN,
+            obj: BAUM[`${NS}.${OFEN}`],
+            objekte: ohne,
+            deviceType: 12,
+            steuerung: true,
+        });
         const licht = k.indicators.filter(i => i.actionId === 'lightToggle');
         expect(licht).to.have.length(1);
         const l = licht[0];
@@ -382,9 +405,11 @@ describe('Geräte-Manager', () => {
         expect(aus.tooltip.de).to.equal('Garraumbeleuchtung ist aus – klicken zum Einschalten');
         // unbekannter Zustand (null): Auffangstufe = aus
         expect(l.levels[l.levels.length - 1].value).to.equal(undefined);
-        expect(karte(OFEN, true, 23).indicators.find(i => i.actionId === 'lightOff').tooltip.de).to.contain(
-            'Kochfeldbeleuchtung',
-        );
+        // Dunstabzug ist 18 (bis 0.7.4 stand hier 23, der Saugroboter); seine Lichtknoepfe kommen
+        // erst nach einer Pruefung am Geraet, der Tooltip steht schon
+        expect(gm.tooltip('lightOff', 18).de).to.contain('Kochfeldbeleuchtung');
+        expect(gm.tooltip('lightOff', 23).de).to.contain('Garraumbeleuchtung');
+        expect(karte(OFEN, true, 23).indicators.find(i => i.actionId === 'lightOff')).to.equal(undefined);
     });
 
     it('Licht-Umschalter schaltet ins Gegenteil von state.light, ohne Rückfrage', async () => {
@@ -398,7 +423,11 @@ describe('Geräte-Manager', () => {
             a.geschrieben.length = 0;
             const mgr = new gm.MieleGeraeteManager(a);
             await mgr.befehl(OFEN, 'lightToggle', { showMessage: async () => {} }, { takt: 10 });
-            expect(a.geschrieben[0], String(zustand)).to.include({ id: `${OFEN}.control.${erwartet}`, val: true, ack: false });
+            expect(a.geschrieben[0], String(zustand)).to.include({
+                id: `${OFEN}.control.${erwartet}`,
+                val: true,
+                ack: false,
+            });
         }
     });
 
