@@ -407,6 +407,9 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### 0.7.5 (2026-12-19)
+- (SmarthomeElektroniker) Gerätearten-Namen berichtigt: Die Tabelle hinter dem Objektnamen war ab Typ 16 verrutscht. Typ 27 ist das Induktionskochfeld (hieß „Mikrowelle“, z. B. KMDA7876), 18 der Dunstabzug, 19–21 die Kühl-/Gefriergeräte, 23 der Saugroboter, 25 die Wärmeschublade, 67 der Dialoggarer; die Typen 3–9, 14, 31–34, 45, 68, 73 und 74 haben jetzt ebenfalls einen Namen. Kochfelder (14, 27, 74) bekommen auf der Gerätekarte keine Ein/Aus-, Start/Stopp- oder Lichtknöpfe mehr, und Befehle an `control.*` eines Kochfelds werden abgelehnt (Issue #35). Danke an LeideX
+
 ### 0.7.4 (2026-12-18)
 - (SmarthomeElektroniker) Neuer Datenpunkt `info.unreachable` je Gerät (Rolle `indicator.maintenance.unreach`), immer die Umkehrung von `info.connected`. Der Type-Detector, den vis und iot nutzen, wertet die Rolle `indicator.reachable` nicht mehr aus; `info.connected` bleibt für bestehende Skripte unverändert (Issue #34)
 - (SmarthomeElektroniker) Anmeldehilfe (Reiter Anmeldung und README): steht jetzt gleich am Anfang, dass die Anmeldung am Rechner im Browser läuft und weder Handy noch Miele-App nötig sind. Danke an deta
