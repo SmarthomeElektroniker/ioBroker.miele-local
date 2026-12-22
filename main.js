@@ -16,6 +16,7 @@ const befehle = require('./lib/befehle');
 const einschalten = require('./lib/einschalten');
 const takt = require('./lib/takt');
 const cloud = require('./lib/cloud');
+const anmeldung = require('./lib/anmeldung');
 const objdef = require('./lib/objects');
 const enums = require('./lib/enums');
 const namen = require('./lib/names');
@@ -341,11 +342,7 @@ class MieleLocal extends utils.Adapter {
         await this.unerreichbareMarkieren();
 
         if (!Object.keys(this.devices).length) {
-            this.log.warn(
-                'No Miele devices found (neither via mDNS nor manually configured). If the appliances are in ' +
-                    'another subnet/VLAN, behind a firewall or multicast is blocked (e.g. Docker bridge network), ' +
-                    "enter their IP addresses on the 'Appliances' tab.",
-            );
+            this.log.warn(this.nichtsGefundenText());
         } else {
             await this.setStateAsync('info.connection', { val: true, ack: true });
         }
@@ -446,6 +443,54 @@ class MieleLocal extends utils.Adapter {
         }
     }
 
+    /**
+     * Schlussmeldung, wenn nach dem Start kein Geraet verbunden ist - je nachdem, woran es lag.
+     *
+     * @returns {string} englischer Text
+     */
+    nichtsGefundenText() {
+        const abgelehnt = this.abgelehnt ? this.abgelehnt.size : 0;
+        if (abgelehnt) {
+            return (
+                `No Miele device connected: ${abgelehnt} device(s) found, but they refused the request - ` +
+                'see the message for each address above. This is not a network problem.'
+            );
+        }
+        const fremde = this.fremdeGeraete ? this.fremdeGeraete.size : 0;
+        if (fremde) {
+            return (
+                `No Miele device connected: ${fremde} device(s) found (${[...this.fremdeGeraete].join(', ')}), but ` +
+                'they announce a different household than the one in the settings. Please sign in again on the ' +
+                "'Login' tab with the Miele account they are paired with."
+            );
+        }
+        return (
+            'No Miele devices found (neither via mDNS nor manually configured). If the appliances are in ' +
+            'another subnet/VLAN, behind a firewall or multicast is blocked (e.g. Docker bridge network), ' +
+            "enter their IP addresses on the 'Appliances' tab."
+        );
+    }
+
+    /**
+     * Ein gefundenes Geraet liess sich nicht anmelden: Ursache nennen, je Adresse und Status nur einmal
+     * als Warnung - die Suche laeuft alle paar Minuten (Issue #36).
+     *
+     * @param {string} ip Adresse
+     * @param {Error & {status?: number}} e Fehler aus initDevice
+     * @param {'gleich'|'fremd'|'fehlt'} [gruppe] Vergleich der mDNS-Ansage mit der GroupID
+     */
+    anmeldefehlerMelden(ip, e, gruppe) {
+        this.abgelehnt = this.abgelehnt || new Map();
+        const grund = anmeldung.ablehnung(e.status, gruppe);
+        if (!grund) {
+            this.log.debug(`Device at ${ip} could not be initialized: ${e.message}`);
+            return;
+        }
+        const neu = this.abgelehnt.get(ip) !== e.status;
+        this.abgelehnt.set(ip, e.status);
+        this.log[neu ? 'warn' : 'debug'](`Device at ${ip} refused the request: ${grund}`);
+    }
+
     async discoverDevices() {
         const groupId = this.config.groupId;
         if (!groupId || !this.mc) {
@@ -453,11 +498,22 @@ class MieleLocal extends utils.Adapter {
         }
         const found = [];
         const seenIp = new Set();
+        /** IP -> Vergleich der mDNS-Ansage mit der eingestellten GroupID */
+        const gruppen = new Map();
         if (this.config.autoDiscover !== false) {
             try {
                 const list = await discover(6000, m => this.log.debug(m), this);
                 for (const d of list) {
-                    if (d.txt.group && d.txt.group.toUpperCase() !== groupId.toUpperCase()) {
+                    const gruppe = anmeldung.gruppeVergleichen(d.txt.group, groupId);
+                    gruppen.set(d.ip, gruppe);
+                    if (gruppe === 'fremd') {
+                        this.fremdeGeraete = this.fremdeGeraete || new Set();
+                        if (!this.fremdeGeraete.has(d.ip)) {
+                            this.fremdeGeraete.add(d.ip);
+                            this.log.info(
+                                `Device at ${d.ip} announces a different household than the one in the settings - skipped`,
+                            );
+                        }
                         continue;
                     }
                     found.push({ ip: d.ip, techType: d.techType, deviceType: Number(d.txt.devicetype) });
@@ -564,11 +620,14 @@ class MieleLocal extends utils.Adapter {
             if (!alreadyKnown) {
                 try {
                     await this.initDevice(f);
+                    if (this.abgelehnt) {
+                        this.abgelehnt.delete(f.ip);
+                    }
                     if (this.config.usePush && this.push) {
                         await this.enrollAll();
                     }
                 } catch (e) {
-                    this.log.debug(`Device at ${f.ip} could not be initialized: ${e.message}`);
+                    this.anmeldefehlerMelden(f.ip, e, gruppen.get(f.ip));
                 }
             }
         }
@@ -5178,7 +5237,15 @@ class MieleLocal extends utils.Adapter {
 
                 const code = cloud.parseRedirectUrl(redirectUrl, challenge.state);
                 const tokens = await cloud.exchangeCode(challenge, code);
-                const gk = await cloud.fetchGroupKey(tokens.access_token, region);
+                const haushalte = await cloud.fetchHouseholds(tokens.access_token, region);
+                // Mehrere Haushalte im Konto: den nehmen, dessen Geraete hier im Netz stehen.
+                const imNetz =
+                    haushalte.length > 1 ? await discover(6000, m => this.log.debug(m), this).catch(() => []) : [];
+                const gk = cloud.haushaltWaehlen(
+                    haushalte,
+                    imNetz.map(d => d.txt.group),
+                );
+                const auswahl = haushalte.length > 1 ? ` (1 of ${haushalte.length} households in this account)` : '';
                 delete this.oauth[challenge.state];
                 this.sendTo(
                     obj.from,
@@ -5192,7 +5259,7 @@ class MieleLocal extends utils.Adapter {
                             region,
                         },
                         saveConfig: true,
-                        result: `${gk.devices.length} device(s) found in household. GroupKey saved.`,
+                        result: `${gk.devices.length} device(s) found in household${auswahl}. GroupKey saved.`,
                     },
                     obj.callback,
                 );
