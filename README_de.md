@@ -66,6 +66,12 @@ ohne Erweiterungen öffnen.
 ioBroker-Konfiguration (etwa mit BackItUp) nimmt sie mit; auf einem frischen System dauert der
 Login erneut zwei Minuten. Die Admin-Seite zeigt den Schlüssel nur als Platzhalter.
 
+**Geräte werden gefunden, aber abgelehnt?** Das Log nennt je Adresse den HTTP-Status. **404** heißt in der
+Regel, dass das Gerät den Haushalt aus den Einstellungen nicht kennt – es gehört zu einem anderen
+Miele-Konto oder Haushalt. **403** heißt, dass der Haushalt stimmt, der Schlüssel aber nicht. In beiden Fällen
+in der Miele-App nachsehen, zu welchem Konto das Gerät gehört, und sich mit diesem Konto neu anmelden. Eine
+Anfrage ohne Signatur, etwa mit `curl`, beantworten die Module immer mit 404; das sagt nichts über den Fehler.
+
 ## Was dabei herauskommt
 
 Jedes Gerät wird ein Objekt mit seiner Seriennummer als Kennung. Darunter:
@@ -210,7 +216,7 @@ aus, **500** = das Gerät nimmt den Befehl im aktuellen Zustand nicht an. Mit de
 | **Abfrage & Werte** | Abfrageintervalle, deutsche Namen, Sekundenzeit, EcoFeedback, Energiezähler, geräteinterne Werte |
 | **Push & Ports** | der optionale Echtzeitkanal und sein eingehender Port, der optionale Zeitdienst |
 | **Steuerung** | der Schalter, der die beschreibbaren Datenpunkte anlegt |
-| **Verlauf** | Mitschrift abgeschlossener Programme, Ringpuffer, Aufbewahrung, History-Adapter |
+| **Verlauf** | Mitschrift abgeschlossener Programme, Ringpuffer, Aufbewahrung, History-Adapter (history, influxdb oder sql) |
 | **Diagnose** | alles zur Fehlersuche und Feldzuordnung – ab Werk aus |
 | **Erweitert** | GroupID und GroupKey von Hand |
 
@@ -407,6 +413,16 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (SmarthomeElektroniker) Lehnt ein Gerät die Anfrage ab, nennt das Log jetzt die Ursache und was zu tun ist, statt nur „No Miele devices found“: **HTTP 404** heißt in der Regel, dass das Gerät die GroupID aus den Einstellungen nicht kennt, **HTTP 403**, dass der GroupKey nicht passt (Issue #36). Danke an woupi
+- (SmarthomeElektroniker) Anmeldung: Gehören mehrere Haushalte zum Miele-Konto, übernimmt der Adapter den, dessen Geräte er im eigenen Netz findet. Bisher war es immer der erste
+- (SmarthomeElektroniker) Verlauf: Energie, Wasser und Dauer je Programm lassen sich auch in **influxdb** oder **sql** schreiben. Gibt es die gewählte Instanz nicht, gilt die Standard-History des Systems; läuft sie nicht oder lehnt sie ab, steht das im Log. Eine vorhandene Einstellung gilt unverändert weiter. Danke an deta
+- (SmarthomeElektroniker) Waschmaschine: Programm 123 heißt „Dunkles/Jeans“ (bisher „Jeans“), wie in der Miele-Cloud. Danke an deta und KPIotr89
+- (SmarthomeElektroniker) Verlauf: Startet kurz nach dem Programmende das nächste Programm, fehlte das erste bisher im Verlauf. Danke an Merlin123 für das Protokoll
+- (SmarthomeElektroniker) Verlauf: Energie und Wasser des vorigen Programms werden nicht mehr dem nächsten zugeschrieben. Meldet das Durchflussfeld 0, obwohl der Gerätezähler weitergelaufen ist, gilt der Gerätezähler
+- (SmarthomeElektroniker) Trockner: Meldet ein Modell das Türsignal umgekehrt (TE100CWP: im Betrieb „offen“), erkennt der Adapter das im laufenden Programm und dreht `state.signalDoor` um. Danke an Merlin123
+- (SmarthomeElektroniker) Robuster: Ein Fehler in einer Abfrage hält die Abfrageschleife nicht mehr an, Eco-Abfragen laufen nie doppelt, und leere Eco-Datenpunkte mit eigenen Einstellungen (z. B. Aufzeichnung) werden nicht mehr gelöscht
+
 ### 0.7.5 (2026-12-19)
 - (SmarthomeElektroniker) Gerätearten-Namen berichtigt: Die Tabelle hinter dem Objektnamen war ab Typ 16 verrutscht. Typ 27 ist das Induktionskochfeld (hieß „Mikrowelle“, z. B. KMDA7876), 18 der Dunstabzug, 19–21 die Kühl-/Gefriergeräte, 23 der Saugroboter, 25 die Wärmeschublade, 67 der Dialoggarer; die Typen 3–9, 14, 31–34, 45, 68, 73 und 74 haben jetzt ebenfalls einen Namen. Kochfelder (14, 27, 74) bekommen auf der Gerätekarte keine Ein/Aus-, Start/Stopp- oder Lichtknöpfe mehr, und Befehle an `control.*` eines Kochfelds werden abgelehnt (Issue #35). Danke an LeideX
 

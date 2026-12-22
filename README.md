@@ -63,6 +63,12 @@ protection interferes. Open the login page in a private window without extension
 configuration (e.g. BackItUp) carries them over; on a fresh system repeating the login takes two
 minutes. The admin page shows the key only as a placeholder.
 
+**Appliances are found but refused?** The log names the HTTP status for each address. **404** usually means that
+the appliance does not know the household from the settings – it belongs to another Miele account or household.
+**403** means that the household is right but the key is not. In both cases check in the Miele app which account
+the appliance belongs to and sign in again with that account. A request without a signature, for instance with
+`curl`, is always answered with 404 by the modules; that says nothing about the error.
+
 ## What you get
 
 Every appliance becomes one device with its serial number as the ID. Below it:
@@ -204,7 +210,7 @@ every step is logged with resource, HTTP status and the answer as hex (no keys).
 | **Polling & values** | poll intervals, German state names, second-precise times, EcoFeedback, energy meter, device internals |
 | **Push & ports** | the optional real-time channel and its inbound port, the optional time server |
 | **Control** | the switch that creates the writable states |
-| **History** | recording of completed programmes, ring buffer, retention, History adapter |
+| **History** | recording of completed programmes, ring buffer, retention, History adapter (history, influxdb or sql) |
 | **Diagnostics** | everything for fault finding and field mapping — off by default |
 | **Advanced** | GroupID and GroupKey by hand |
 
@@ -391,6 +397,16 @@ engineering work of the projects `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (SmarthomeElektroniker) When an appliance refuses the request, the log now names the cause and what to do instead of just "No Miele devices found": **HTTP 404** usually means that the appliance does not know the GroupID from the settings, **HTTP 403** that the GroupKey does not match (issue #36). Thanks to woupi
+- (SmarthomeElektroniker) Login: if the Miele account has several households, the adapter takes the one whose appliances it finds in the local network. Until now it was always the first one
+- (SmarthomeElektroniker) History: energy, water and duration per programme can also be written to **influxdb** or **sql**. If the chosen instance does not exist, the default history of the system is used; if it is not running or rejects the value, the log says so. An existing setting stays as it is. Thanks to deta
+- (SmarthomeElektroniker) Washing machine: programme 123 is now "Dark jeans" (was "Denim"), as in the Miele cloud. Thanks to deta and KPIotr89
+- (SmarthomeElektroniker) History: if the next programme started shortly after the end of the previous one, the first one was missing from the history. Thanks to Merlin123 for the log
+- (SmarthomeElektroniker) History: energy and water of the previous programme are no longer attributed to the next one. If the flow field reports 0 although the counter of the appliance has moved on, the counter is used
+- (SmarthomeElektroniker) Tumble dryer: if a model reports the door signal inverted (TE100CWP: "open" while running), the adapter detects this during a programme and inverts `state.signalDoor`. Thanks to Merlin123
+- (SmarthomeElektroniker) More robust: an error in one poll no longer stops the polling loop, eco queries never run twice at the same time, and empty eco states with settings of your own (e.g. recording) are no longer deleted
+
 ### 0.7.5 (2026-12-19)
 - (SmarthomeElektroniker) Appliance type names fixed: the table behind the object name was shifted from type 16 on. Type 27 is the induction hob (it was named "microwave", e.g. KMDA7876), 18 the cooker hood, 19-21 the fridges/freezers, 23 the robot vacuum, 25 the warming drawer, 67 the dialog oven; types 3-9, 14, 31-34, 45, 68, 73 and 74 now have a name too. Hobs (14, 27, 74) no longer get power, start/stop or light buttons on the device card, and commands written to `control.*` of a hob are refused (issue #35). Thanks to LeideX
 
