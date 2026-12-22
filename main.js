@@ -17,6 +17,7 @@ const einschalten = require('./lib/einschalten');
 const takt = require('./lib/takt');
 const cloud = require('./lib/cloud');
 const anmeldung = require('./lib/anmeldung');
+const aufzeichnung = require('./lib/aufzeichnung');
 const objdef = require('./lib/objects');
 const enums = require('./lib/enums');
 const namen = require('./lib/names');
@@ -2143,25 +2144,11 @@ class MieleLocal extends utils.Adapter {
             await this.setStateAsync(`${deviceId}.history.${sub}`, { val: neu, ack: true });
         }
 
-        // Zusaetzlich in history.0, damit sich spaeter Diagramme ueber beliebige Zeitraeume
+        // Zusaetzlich in den History-Adapter, damit sich spaeter Diagramme ueber beliebige Zeitraeume
         // bauen lassen, ohne dass der Ringpuffer alles tragen muss. Zeitstempel ist das
         // Zyklusende, nicht der Schreibzeitpunkt.
-        const instanz = this.config.historyInstance || 'history.0';
-        if (this.config.historyWrite !== false) {
-            for (const [sub, wert] of [
-                ['energyKwh', eintrag.energyKwh],
-                ['waterL', eintrag.waterL],
-                ['durationMin', Math.round(eintrag.dauerS / 60)],
-            ]) {
-                if (wert == null) {
-                    continue;
-                }
-                this.sendTo(instanz, 'storeState', {
-                    id: `${this.namespace}.${deviceId}.history.${sub}`,
-                    state: { val: wert, ts: eintrag.ende, ack: true },
-                });
-            }
-        }
+        // Welche Instanz gilt und was bei Fehlern gemeldet wird: lib/aufzeichnung.js.
+        await aufzeichnung.zyklusSchreiben(this, deviceId, eintrag).catch(e => this.log.debug(`History: ${e.message}`));
         await this.updateStats(deviceId, eintrag);
         this.log.info(
             `Cycle recorded (${this.kennung(deviceId)}): ${eintrag.program || 'unknown program'}, ` +

@@ -665,7 +665,7 @@
                 },
                 "historyWrite": {
                     "type": "checkbox",
-                    "label": "Also write to the history adapter",
+                    "label": "Also write to a history adapter (history, influxdb or sql)",
                     "help": "Energy, water and duration per cycle, timestamped at the end of the cycle – so charts can cover any period.",
                     "newLine": true,
                     "hidden": "!data.cycleHistory",
@@ -677,7 +677,7 @@
                 },
                 "historyInstance": {
                     "type": "instance",
-                    "adapter": "history",
+                    "adapter": "_dataSources",
                     "label": "History instance",
                     "allowDeactivate": false,
                     "default": "history.0",

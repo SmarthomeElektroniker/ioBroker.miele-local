@@ -3,7 +3,7 @@
   "1. Enter your Miele app account email and password and click 'Sign in'.\n2. Note: After login, the page will hang on a spinning loading wheel (or show an error). This is completely normal and indicates success!": "1. Введіть адресу електронної пошти та пароль облікового запису застосунку Miele і натисніть «Увійти».\n2. Важливо: після входу сторінка залишається з обертовим індикатором (або показує помилку). Це нормально й означає, що вхід виконано успішно.",
   "1. In the Network tab (F12), scroll to the very last (often red) request starting with 'redirect?redirect_uri=miele...' or 'miele://oauth2-code/...'.\n2. Right-click that entry ➔ 'Copy URL' / 'Copy link address'.\n3. Paste the URL into the field below and click 'Fetch GroupKey'.": "1. На вкладці «Мережа» (F12) прокрутіть донизу до останнього (зазвичай червоного) запиту, що починається з «redirect?redirect_uri=miele...» або «miele://oauth2-code/...».\n2. Клацніть цей рядок правою кнопкою ➔ «Копіювати URL» (або «Копіювати адресу посилання»).\n3. Вставте скопійовану адресу в поле нижче та натисніть «Отримати GroupKey».",
   "Advanced": "Розширені",
-  "Also write to the history adapter": "Записувати також в адаптер history",
+  "Also write to a history adapter (history, influxdb or sql)": "Також записувати до адаптера історії (history, influxdb або sql)",
   "Appliance serial number": "Серійний номер приладу",
   "Appliances": "Пристрої",
   "Appliances report changes immediately instead of being polled. Not every module can do this: older XKM accept the subscription but send nothing.": "Пристрої повідомляють про зміни одразу, замість опитування. Не кожен модуль це вміє: старіші XKM приймають підписку, але нічого не надсилають.",

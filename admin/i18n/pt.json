@@ -3,7 +3,7 @@
   "1. Enter your Miele app account email and password and click 'Sign in'.\n2. Note: After login, the page will hang on a spinning loading wheel (or show an error). This is completely normal and indicates success!": "1. Introduza o e-mail e a palavra-passe da sua conta da app Miele e clique em «Iniciar sessão».\n2. Importante: após o início de sessão a página fica parada numa roda a girar (ou mostra um erro). É perfeitamente normal e significa que o acesso foi bem-sucedido.",
   "1. In the Network tab (F12), scroll to the very last (often red) request starting with 'redirect?redirect_uri=miele...' or 'miele://oauth2-code/...'.\n2. Right-click that entry ➔ 'Copy URL' / 'Copy link address'.\n3. Paste the URL into the field below and click 'Fetch GroupKey'.": "1. No separador Rede (F12) desloque-se até ao último pedido (normalmente a vermelho) que começa por «redirect?redirect_uri=miele...» ou «miele://oauth2-code/...».\n2. Clique com o botão direito nessa linha ➔ «Copiar URL» (ou «Copiar endereço da ligação»).\n3. Cole o endereço copiado no campo abaixo e clique em «Obter GroupKey».",
   "Advanced": "Avançado",
-  "Also write to the history adapter": "Escrever também no adaptador history",
+  "Also write to a history adapter (history, influxdb or sql)": "Gravar também num adaptador de histórico (history, influxdb ou sql)",
   "Appliance serial number": "Número de série do aparelho",
   "Appliances": "Aparelhos",
   "Appliances report changes immediately instead of being polled. Not every module can do this: older XKM accept the subscription but send nothing.": "Os aparelhos comunicam as alterações de imediato em vez de serem consultados. Nem todos os módulos conseguem: os XKM mais antigos aceitam a subscrição mas não enviam nada.",

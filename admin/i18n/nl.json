@@ -3,7 +3,7 @@
   "1. Enter your Miele app account email and password and click 'Sign in'.\n2. Note: After login, the page will hang on a spinning loading wheel (or show an error). This is completely normal and indicates success!": "1. Voer het e-mailadres en wachtwoord van uw Miele-app-account in en klik op 'Aanmelden'.\n2. Belangrijk: na het aanmelden blijft de pagina hangen op een draaiend laadwiel (of toont een fout). Dat is volkomen normaal en betekent dat het aanmelden is gelukt.",
   "1. In the Network tab (F12), scroll to the very last (often red) request starting with 'redirect?redirect_uri=miele...' or 'miele://oauth2-code/...'.\n2. Right-click that entry ➔ 'Copy URL' / 'Copy link address'.\n3. Paste the URL into the field below and click 'Fetch GroupKey'.": "1. Scroll in het tabblad Netwerk (F12) naar de allerlaatste (vaak rode) aanvraag die begint met 'redirect?redirect_uri=miele...' of 'miele://oauth2-code/...'.\n2. Klik met rechts op die regel ➔ 'URL kopiëren' (of 'Linkadres kopiëren').\n3. Plak het gekopieerde adres in het veld hieronder en klik op 'GroupKey ophalen'.",
   "Advanced": "Geavanceerd",
-  "Also write to the history adapter": "Ook naar de history-adapter schrijven",
+  "Also write to a history adapter (history, influxdb or sql)": "Ook naar een history-adapter schrijven (history, influxdb of sql)",
   "Appliance serial number": "Serienummer van het apparaat",
   "Appliances": "Apparaten",
   "Appliances report changes immediately instead of being polled. Not every module can do this: older XKM accept the subscription but send nothing.": "Apparaten melden wijzigingen direct in plaats van te worden opgevraagd. Niet elke module kan dat: oudere XKM accepteren de aanmelding maar sturen niets.",

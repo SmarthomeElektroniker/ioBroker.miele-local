@@ -3,7 +3,7 @@
   "1. Enter your Miele app account email and password and click 'Sign in'.\n2. Note: After login, the page will hang on a spinning loading wheel (or show an error). This is completely normal and indicates success!": "1. 输入 Miele 应用账户的邮箱和密码，点击“登录”。\n2. 注意：登录后页面会停在旋转的加载图标上（或提示错误）。这完全正常，说明登录已成功。",
   "1. In the Network tab (F12), scroll to the very last (often red) request starting with 'redirect?redirect_uri=miele...' or 'miele://oauth2-code/...'.\n2. Right-click that entry ➔ 'Copy URL' / 'Copy link address'.\n3. Paste the URL into the field below and click 'Fetch GroupKey'.": "1. 在“网络”（F12）选项卡中滚动到最后一条（通常为红色）请求，其开头为“redirect?redirect_uri=miele...”或“miele://oauth2-code/...”。\n2. 右键点击该行 ➔ “复制 URL”（或“复制链接地址”）。\n3. 将复制的地址粘贴到下方输入框，然后点击“获取 GroupKey”。",
   "Advanced": "高级",
-  "Also write to the history adapter": "同时写入 history 适配器",
+  "Also write to a history adapter (history, influxdb or sql)": "同时写入历史适配器（history、influxdb 或 sql）",
   "Appliance serial number": "设备序列号",
   "Appliances": "设备",
   "Appliances report changes immediately instead of being polled. Not every module can do this: older XKM accept the subscription but send nothing.": "设备主动上报变化，而非被轮询。并非所有模块都支持：较旧的 XKM 会接受订阅却不发送任何内容。",
