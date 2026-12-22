@@ -1487,6 +1487,30 @@ class MieleLocal extends utils.Adapter {
         let offen = this._cycles[deviceId];
         const geraet = this.devices && this.devices[deviceId];
 
+        /*
+         * Neues Programm innerhalb der Karenzzeit: Das Geraet meldete "Ende" und danach wieder eine
+         * Programmwahl. Das ist kein Aussetzer, sondern der naechste Lauf - den alten jetzt buchen.
+         * Merlin123, 19.12.2026: Ende 10:32:59, neuer Start 10:36:01, der erste Lauf fehlte.
+         */
+        let nichtVor = 0;
+        if (laeuft && offen && offen.endeSeit && offen.neuGewaehlt) {
+            nichtVor = offen.endeSeit;
+            await this.zyklusAbschliessen(deviceId, offen);
+            offen = undefined;
+        }
+        // Eco-Stand festhalten: Nur was sich bis zum Ende aendert, gehoert zu diesem Lauf.
+        const stand = async id => {
+            const v = await this.getStateAsync(id);
+            return v && typeof v.val === 'number' ? v.val : null;
+        };
+        const ecoStand = async () => ({
+            ecoEnergieStart: await stand(`${deviceId}.eco.energy`),
+            ecoWasserStart: await stand(`${deviceId}.eco.water`),
+            // Der zuletzt vom GERAET gelesene Wert. eco.energy kann inzwischen aus den Lebenszaehlern
+            // stammen; meldet das Geraet danach seinen alten Wert erneut, saehe der sonst neu aus.
+            ecoEnergieRohStart: geraet && geraet.ecoEnergieRoh != null ? geraet.ecoEnergieRoh : null,
+        });
+
         // Nach einem Neustart ist der offene Zyklus weg, das Programm laeuft aber weiter. Ohne
         // Wiederaufnahme begann die Zaehlung von vorn: am 22.08.2026 stand im Verlauf
         // "1 Minute, 1,854 kWh" - erfasst war nur die letzte Minute eines mehrstuendigen
@@ -1507,6 +1531,7 @@ class MieleLocal extends utils.Adapter {
                 }
             }
             if (start) {
+                start = Math.max(start, nichtVor);
                 /*
                  * Auch den Zaehlerstand vom Programmstart zurueckholen.
                  *
@@ -1527,14 +1552,27 @@ class MieleLocal extends utils.Adapter {
                  * elapsedMinutes = 1 meldet und der Lauf damit wie eine Fortsetzung aussieht.
                  */
                 let kontextStart = null;
+                let eco = {};
                 if (Date.now() - start < 5 * 60000) {
                     if (zaehlerStart == null) {
                         zaehlerStart = await this.zaehlerStand(deviceId);
                     }
                     // Ebenso die Lebenszaehler des Geraets - siehe kontextVerbrauchBuchen.
                     kontextStart = geraet ? await this.kontextZaehlerStand(deviceId, geraet) : null;
+                    /*
+                     * Und den Eco-Stand. Ohne ihn uebernahm der Lauf am Ende die Werte des vorigen: Am
+                     * 20.12.2026 buchte die G5840 "Eco, 1.1 kWh, 11 l" bei 500 Wh/8 l laut Zaehler.
+                     */
+                    eco = await ecoStand();
+                } else {
+                    // Mitten im Lauf neu gestartet. Aus den Lebenszaehlern schreibt der Adapter nur am
+                    // Programmende - ein solcher Wert gehoert also zum vorigen Lauf.
+                    const quelle = await this.getStateAsync(`${deviceId}.eco.source`);
+                    if (quelle && quelle.val === MieleLocal.QUELLE_LEBENSZAEHLER) {
+                        eco = await ecoStand();
+                    }
                 }
-                this._cycles[deviceId] = { start, zaehlerStart, kontextStart };
+                this._cycles[deviceId] = { start, zaehlerStart, kontextStart, ...eco };
                 offen = this._cycles[deviceId];
                 await this.ensureHistoryObjects(deviceId);
                 await this.setStateAsync(ids.h(deviceId, 'runningSince'), { val: start, ack: true });
@@ -1544,16 +1582,9 @@ class MieleLocal extends utils.Adapter {
 
         if (laeuft) {
             if (!offen) {
-                // Den Eco-Stand beim Start festhalten: Nur wenn er sich bis zum Ende aendert,
-                // ist er eine Messung dieses Zyklus und keine Altlast (siehe finishCycle).
-                const stand = async id => {
-                    const v = await this.getStateAsync(id);
-                    return v && typeof v.val === 'number' ? v.val : null;
-                };
                 this._cycles[deviceId] = {
                     start: Date.now(),
-                    ecoEnergieStart: await stand(`${deviceId}.eco.energy`),
-                    ecoWasserStart: await stand(`${deviceId}.eco.water`),
+                    ...(await ecoStand()),
                     // Der Stand der Messsteckdose beim Start - siehe gemessenerVerbrauch.
                     zaehlerStart: await this.zaehlerStand(deviceId),
                     // Die Lebenszaehler des Geraets (2/1585) - siehe kontextVerbrauchBuchen.
@@ -1598,6 +1629,7 @@ class MieleLocal extends utils.Adapter {
             } else if (offen.endeSeit) {
                 // War nur ein Aussetzer - das Geraet meldete kurz "Aus" und laeuft weiter.
                 delete offen.endeSeit;
+                delete offen.fertig;
             }
             // Programmtext erst merken, wenn er vorliegt - beim Start ist er oft noch leer.
             const p = await this.getStateAsync(`${deviceId}.state.programText`);
@@ -1618,6 +1650,11 @@ class MieleLocal extends utils.Adapter {
         // Nicht beim ersten "nicht mehr in Betrieb" buchen: die Waschmaschine meldete am
         // 21.08.2026 mitten im Schleudern eine Minute lang "Aus" und lief danach weiter. Ohne
         // Karenzzeit waere daraus ein abgeschlossener plus ein neuer Zyklus geworden.
+        if (statusVal === 7) {
+            offen.fertig = true;
+        } else if (offen.fertig && (statusVal === 3 || statusVal === 4)) {
+            offen.neuGewaehlt = true;
+        }
         if (!offen.endeSeit) {
             offen.endeSeit = Date.now();
             return;
@@ -1625,7 +1662,16 @@ class MieleLocal extends utils.Adapter {
         if (Date.now() - offen.endeSeit < CYCLE_END_GRACE_MS) {
             return;
         }
+        await this.zyklusAbschliessen(deviceId, offen);
+    }
 
+    /**
+     * Einen beendeten Zyklus buchen: Verlauf, Statistik, Sammlung, gemessener Verbrauch.
+     *
+     * @param {string} deviceId Geraete-ID
+     * @param {object} offen der Zyklus mit gesetztem endeSeit
+     */
+    async zyklusAbschliessen(deviceId, offen) {
         delete this._cycles[deviceId];
         await this.setStateAsync(ids.h(deviceId, 'runningSince'), { val: 0, ack: true });
         /*
@@ -1661,12 +1707,12 @@ class MieleLocal extends utils.Adapter {
             const v = await this.getStateAsync(id);
             return v && typeof v.val === 'number' ? v.val : null;
         };
-        const frisch = async (id, vorher) => {
+        const frisch = async (id, ...alteWerte) => {
             const wert = await zahl(id);
             if (wert == null) {
                 return null;
             }
-            if (vorher != null && wert === vorher) {
+            if (alteWerte.includes(wert)) {
                 this.log.debug(
                     `${deviceId}: ${id.split('.').pop()} unchanged at ${wert} ` + '- not taken as cycle consumption',
                 );
@@ -1699,7 +1745,7 @@ class MieleLocal extends utils.Adapter {
             dauerS,
             program: offen.program || null,
             programType: offen.programType || null,
-            energyKwh: await frisch(`${deviceId}.eco.energy`, offen.ecoEnergieStart),
+            energyKwh: await frisch(`${deviceId}.eco.energy`, offen.ecoEnergieStart, offen.ecoEnergieRohStart),
             waterL: await frisch(`${deviceId}.eco.water`, offen.ecoWasserStart),
             gemessenWh: gemessen,
         };
@@ -2799,6 +2845,11 @@ class MieleLocal extends utils.Adapter {
         this[name] = this.setTimeout(lauf, abstandMs);
     }
 
+    /** Text in eco.source, wenn der Verbrauch aus den Lebenszaehlern (2/1585) stammt. */
+    static get QUELLE_LEBENSZAEHLER() {
+        return 'Appliance (lifetime counters 2/1585)';
+    }
+
     static intervallMs(wert, vorgabe, minSek, einheitMs = 1000) {
         const zahl = Number(wert);
         const sek = Number.isFinite(zahl) && zahl > 0 ? zahl : vorgabe;
@@ -3018,16 +3069,17 @@ class MieleLocal extends utils.Adapter {
             `${wer}: consumption from the appliance counters (2/1585) - ` +
                 `${v.energieWh == null ? '-' : `${v.energieWh} Wh`}, ${v.wasserL == null ? '-' : `${v.wasserL} l`}`,
         );
-        // Nur dort eintragen, wo der Adapter sonst nichts hat (Geraete ohne 2/6195).
-        const energie = eintrag.energyKwh == null && v.energieWh != null;
-        const wasser = eintrag.waterL == null && v.wasserL != null;
+        // Nur dort eintragen, wo der Adapter sonst nichts hat (Geraete ohne 2/6195) - oder eine 0,
+        // waehrend der Zaehler des Geraets weitergelaufen ist (WCR860, Seide am 19.12.2026: 0 l / 29 l).
+        const energie = !eintrag.energyKwh && v.energieWh != null;
+        const wasser = !eintrag.waterL && v.wasserL != null;
         if (!energie && !wasser) {
             return;
         }
         dev.ecoAmtlichEnergie = energie;
         await this.ensureEcoObjects(deviceId);
         await this.setStateChangedAsync(`${deviceId}.eco.source`, {
-            val: 'Appliance (lifetime counters 2/1585)',
+            val: MieleLocal.QUELLE_LEBENSZAEHLER,
             ack: true,
         });
         if (energie) {
@@ -3245,6 +3297,7 @@ class MieleLocal extends utils.Adapter {
                 }
             }
             if (eco.energyWh != null) {
+                dev.ecoEnergieRoh = eco.energyKwh;
                 await this.setStateAsync(`${deviceId}.eco.energyWh`, { val: eco.energyWh, ack: true });
                 await this.setStateAsync(`${deviceId}.eco.energy`, { val: eco.energyKwh, ack: true });
             }
