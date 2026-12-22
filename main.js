@@ -462,7 +462,7 @@ class MieleLocal extends utils.Adapter {
             return (
                 `No Miele device connected: ${fremde} device(s) found (${[...this.fremdeGeraete].join(', ')}), but ` +
                 'they announce a different household than the one in the settings. Please sign in again on the ' +
-                "'Login' tab with the Miele account they are paired with."
+                "'Login' tab with the Miele account they are paired with - the result there says whether it matches."
             );
         }
         return (
@@ -5300,16 +5300,35 @@ class MieleLocal extends utils.Adapter {
 
                 const code = cloud.parseRedirectUrl(redirectUrl, challenge.state);
                 const tokens = await cloud.exchangeCode(challenge, code);
-                const haushalte = await cloud.fetchHouseholds(tokens.access_token, region);
-                // Mehrere Haushalte im Konto: den nehmen, dessen Geraete hier im Netz stehen.
-                const imNetz =
-                    haushalte.length > 1 ? await discover(6000, m => this.log.debug(m), this).catch(() => []) : [];
-                const gk = cloud.haushaltWaehlen(
-                    haushalte,
-                    imNetz.map(d => d.txt.group),
-                );
-                const auswahl = haushalte.length > 1 ? ` (1 of ${haushalte.length} households in this account)` : '';
+                // Beide Miele-Server fragen und zugleich nachsehen, welchen Haushalt die Geraete im Netz ansagen
+                const [{ haushalte, ausgefallen }, imNetz] = await Promise.all([
+                    cloud.alleHaushalte(tokens.access_token, region),
+                    discover(6000, m => this.log.debug(m), this).catch(() => []),
+                ]);
+                ausgefallen.forEach(m => this.log.debug(`Login: a Miele server did not answer: ${m}`));
+                // Geraete melden Port 80 bzw. 443; andere Ports sind Push-Empfaenger wie dieser Adapter selbst
+                const gruppen = imNetz.filter(d => [80, 443].includes(d.port) && d.txt.group).map(d => d.txt.group);
+                const { haushalt: gk, passt } = cloud.haushaltBestimmen(haushalte, gruppen);
+                const behalten =
+                    passt === false &&
+                    !!this.config.groupKey &&
+                    gruppen.some(g => anmeldung.gruppeVergleichen(g, this.config.groupId) === 'gleich');
+                const result = anmeldung.ergebnisText({
+                    geraete: gk.devices.length,
+                    anzahl: haushalte.length,
+                    passt,
+                    imNetz: gruppen.length,
+                    ausfall: ausgefallen.length > 0,
+                    behalten,
+                });
+                if (passt === false) {
+                    this.log.warn(`Login: ${result}`);
+                }
                 delete this.oauth[challenge.state];
+                if (behalten) {
+                    this.sendTo(obj.from, obj.command, { error: result }, obj.callback);
+                    return;
+                }
                 this.sendTo(
                     obj.from,
                     obj.command,
@@ -5319,10 +5338,10 @@ class MieleLocal extends utils.Adapter {
                             groupKey: gk.groupKey,
                             refreshToken: tokens.refresh_token || '',
                             country: challenge.cc,
-                            region,
+                            region: gk.region,
                         },
                         saveConfig: true,
-                        result: `${gk.devices.length} device(s) found in household${auswahl}. GroupKey saved.`,
+                        result,
                     },
                     obj.callback,
                 );

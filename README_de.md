@@ -52,7 +52,7 @@ Adresse selbst aus dem Browser heraus.
    **GroupKey ermitteln** klicken.
 
 GroupID und GroupKey stehen danach in der Instanzkonfiguration, der Schlüssel verschlüsselt.
-Diese Prozedur braucht man nie wieder.
+Diese Prozedur braucht man normalerweise nicht noch einmal.
 
 **US-Konten.** Beim Login das Land `us` wählen; einen US-REST-Host gibt es nicht, der Adapter holt
 den GroupKey deshalb aus der Region **EU**. Danach läuft alles wie gewohnt lokal.
@@ -62,7 +62,8 @@ beim Login zwischen zwei Domains und verliert die Sitzung, wenn ein Werbeblocker
 Schutz vor Drittanbieter-Cookies dazwischenfunkt. Die Login-Seite dann in einem privaten Fenster
 ohne Erweiterungen öffnen.
 
-**Umzug auf ein anderes System.** GroupID und GroupKey ändern sich nie. Eine Sicherung der
+**Umzug auf ein anderes System.** GroupID und GroupKey bleiben normalerweise gleich. Sie können
+sich ändern, wenn Geräte in der Miele-App neu angelernt werden; dann den Login wiederholen. Eine Sicherung der
 ioBroker-Konfiguration (etwa mit BackItUp) nimmt sie mit; auf einem frischen System dauert der
 Login erneut zwei Minuten. Die Admin-Seite zeigt den Schlüssel nur als Platzhalter.
 
@@ -71,6 +72,14 @@ Regel, dass das Gerät den Haushalt aus den Einstellungen nicht kennt – es geh
 Miele-Konto oder Haushalt. **403** heißt, dass der Haushalt stimmt, der Schlüssel aber nicht. In beiden Fällen
 in der Miele-App nachsehen, zu welchem Konto das Gerät gehört, und sich mit diesem Konto neu anmelden. Eine
 Anfrage ohne Signatur, etwa mit `curl`, beantworten die Module immer mit 404; das sagt nichts über den Fehler.
+
+**Der Login meldet, dass kein Haushalt passt?** Der Adapter fragt beide Miele-Server nach allen Haushalten des
+Kontos und vergleicht sie mit dem, was die Geräte im Netz ansagen. Passt keiner, gibt Miele den Schlüssel der
+Geräte für dieses Konto nicht heraus. Wer ein weiteres Miele-Konto hat, meldet sich damit an; sonst die Geräte in
+der Miele-App neu anlernen und den Login wiederholen.
+
+**403, obwohl neu angemeldet?** Vielleicht geht die innere Uhr des WLAN-Moduls falsch (so berichtet in einem anderen
+Projekt, von uns nicht gemessen). Das Gerät eine Minute vom Strom trennen und danach ein paar Minuten warten.
 
 ## Was dabei herauskommt
 
@@ -415,7 +424,7 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 -->
 ### **WORK IN PROGRESS**
 - (SmarthomeElektroniker) Lehnt ein Gerät die Anfrage ab, nennt das Log jetzt die Ursache und was zu tun ist, statt nur „No Miele devices found“: **HTTP 404** heißt in der Regel, dass das Gerät die GroupID aus den Einstellungen nicht kennt, **HTTP 403**, dass der GroupKey nicht passt (Issue #36). Danke an woupi
-- (SmarthomeElektroniker) Anmeldung: Gehören mehrere Haushalte zum Miele-Konto, übernimmt der Adapter den, dessen Geräte er im eigenen Netz findet. Bisher war es immer der erste
+- (SmarthomeElektroniker) Anmeldung: Der Adapter fragt beide Miele-Server nach allen Haushalten des Kontos und nimmt den, den die Geräte im Netz ansagen. Bisher war es immer der erste. Passt keiner, steht das im Ergebnis, samt Rat; ein schon gespeicherter, passender Schlüssel wird dann nicht überschrieben (Issue #36). Danke an woupi
 - (SmarthomeElektroniker) Verlauf: Energie, Wasser und Dauer je Programm lassen sich auch in **influxdb** oder **sql** schreiben. Gibt es die gewählte Instanz nicht, gilt die Standard-History des Systems; läuft sie nicht oder lehnt sie ab, steht das im Log. Eine vorhandene Einstellung gilt unverändert weiter. Danke an deta
 - (SmarthomeElektroniker) Waschmaschine: Programm 123 heißt „Dunkles/Jeans“ (bisher „Jeans“), wie in der Miele-Cloud. Danke an deta und KPIotr89
 - (SmarthomeElektroniker) Verlauf: Startet kurz nach dem Programmende das nächste Programm, fehlte das erste bisher im Verlauf. Danke an Merlin123 für das Protokoll

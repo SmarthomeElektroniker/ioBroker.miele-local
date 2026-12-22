@@ -49,8 +49,8 @@ spinning wheel and you read the address out of the browser yourself.
    `redirect?redirect_uri=miele…` or `miele://oauth2-code/…`. Right-click → **Copy URL**, paste it
    into the **miele:// redirect URL** field and click **Fetch GroupKey**.
 
-GroupID and GroupKey are then stored in the instance configuration, the key encrypted. You never
-need this procedure again.
+GroupID and GroupKey are then stored in the instance configuration, the key encrypted. Normally
+you do not need this procedure again.
 
 **US accounts.** Log in with country `us`; there is no US REST host, so the adapter reads the
 GroupKey from region **EU**. After that everything runs locally as usual.
@@ -59,7 +59,8 @@ GroupKey from region **EU**. After that everything runs locally as usual.
 two domains during sign-in and loses its session when an ad blocker or strict third-party cookie
 protection interferes. Open the login page in a private window without extensions.
 
-**Moving to another system.** GroupID and GroupKey never change. A backup of the ioBroker
+**Moving to another system.** GroupID and GroupKey normally stay the same. They can change
+when appliances are set up again in the Miele app; then repeat the login. A backup of the ioBroker
 configuration (e.g. BackItUp) carries them over; on a fresh system repeating the login takes two
 minutes. The admin page shows the key only as a placeholder.
 
@@ -68,6 +69,14 @@ the appliance does not know the household from the settings – it belongs to an
 **403** means that the household is right but the key is not. In both cases check in the Miele app which account
 the appliance belongs to and sign in again with that account. A request without a signature, for instance with
 `curl`, is always answered with 404 by the modules; that says nothing about the error.
+
+**The login says that no household matches?** The adapter asks both Miele servers for all households of your account
+and compares them with what the appliances announce in your network. If none matches, Miele does not hand out the
+key of your appliances for this account. Sign in with your other Miele account if you have one; otherwise set up the
+appliances again in the Miele app and repeat the login.
+
+**403 although you signed in again?** The internal clock of the Wi-Fi module may be wrong (reported in another
+project, not measured by us). Disconnect the appliance from the power supply for a minute, then wait a few minutes.
 
 ## What you get
 
@@ -399,7 +408,7 @@ engineering work of the projects `MieleRESTServer` (akappner),
 -->
 ### **WORK IN PROGRESS**
 - (SmarthomeElektroniker) When an appliance refuses the request, the log now names the cause and what to do instead of just "No Miele devices found": **HTTP 404** usually means that the appliance does not know the GroupID from the settings, **HTTP 403** that the GroupKey does not match (issue #36). Thanks to woupi
-- (SmarthomeElektroniker) Login: if the Miele account has several households, the adapter takes the one whose appliances it finds in the local network. Until now it was always the first one
+- (SmarthomeElektroniker) Login: the adapter asks both Miele servers for all households of the account and takes the one your appliances announce in the network. Until now it was always the first one. If none matches, the result says so and what to do; a stored key that fits is not overwritten then (issue #36). Thanks to woupi
 - (SmarthomeElektroniker) History: energy, water and duration per programme can also be written to **influxdb** or **sql**. If the chosen instance does not exist, the default history of the system is used; if it is not running or rejects the value, the log says so. An existing setting stays as it is. Thanks to deta
 - (SmarthomeElektroniker) Washing machine: programme 123 is now "Dark jeans" (was "Denim"), as in the Miele cloud. Thanks to deta and KPIotr89
 - (SmarthomeElektroniker) History: if the next programme started shortly after the end of the previous one, the first one was missing from the history. Thanks to Merlin123 for the log
