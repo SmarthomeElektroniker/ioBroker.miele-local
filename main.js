@@ -17,7 +17,6 @@ const einschalten = require('./lib/einschalten');
 const takt = require('./lib/takt');
 const cloud = require('./lib/cloud');
 const anmeldung = require('./lib/anmeldung');
-const tuersignal = require('./lib/tuersignal');
 const aufzeichnung = require('./lib/aufzeichnung');
 const objdef = require('./lib/objects');
 const enums = require('./lib/enums');
@@ -1248,34 +1247,6 @@ class MieleLocal extends utils.Adapter {
         return sp && namen.SPRACHEN.includes(sp) ? sp : undefined;
     }
 
-    /**
-     * SignalDoor geradeziehen, wenn das Geraet es umgekehrt meldet - siehe lib/tuersignal.js.
-     *
-     * @param {string} deviceId Geraete-ID
-     * @param {object} state Antwort von /State, bleibt unveraendert
-     * @returns {Promise<object>} dieselbe Antwort oder eine Kopie mit umgedrehtem SignalDoor
-     */
-    async tuerSignalRichten(deviceId, state) {
-        const dev = this.devices[deviceId];
-        if (!dev || dev.deviceType !== tuersignal.TROCKNER || typeof state.SignalDoor !== 'boolean') {
-            return state;
-        }
-        if (!dev.tuer) {
-            const obj = await this.getObjectAsync(deviceId);
-            dev.tuer = { umgekehrt: !!(obj && obj.native && obj.native.signalDoorInverted), reihe: 0 };
-        }
-        const vorher = dev.tuer.umgekehrt;
-        dev.tuer = tuersignal.lernen(dev.tuer, dev.deviceType, state);
-        if (dev.tuer.umgekehrt !== vorher) {
-            await this.extendObjectAsync(deviceId, { native: { signalDoorInverted: dev.tuer.umgekehrt } });
-            this.log.info(
-                `${this.kennung(deviceId)}: door signal ${dev.tuer.umgekehrt ? 'is inverted on this model' : 'is not inverted'} ` +
-                    '- state.signalDoor adjusted',
-            );
-        }
-        return dev.tuer.umgekehrt ? { ...state, SignalDoor: !state.SignalDoor } : state;
-    }
-
     async applyState(deviceId, state) {
         const dev = this.devices[deviceId];
         const ctx = {
@@ -1288,7 +1259,6 @@ class MieleLocal extends utils.Adapter {
         if ('Status' in state && !(await this.statusPlausibel(deviceId, state.Status))) {
             return;
         }
-        state = await this.tuerSignalRichten(deviceId, state);
         // Restzeit eines ausgeschalteten/fertigen Geraets ist ein Ueberbleibsel - siehe
         // objects.restzeitBereinigen. Vor dem Dekodieren, damit auch das Programmende stimmt.
         state = objdef.restzeitBereinigen(state);

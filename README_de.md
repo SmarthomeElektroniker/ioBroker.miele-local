@@ -420,7 +420,6 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 - (SmarthomeElektroniker) Waschmaschine: Programm 123 heißt „Dunkles/Jeans“ (bisher „Jeans“), wie in der Miele-Cloud. Danke an deta und KPIotr89
 - (SmarthomeElektroniker) Verlauf: Startet kurz nach dem Programmende das nächste Programm, fehlte das erste bisher im Verlauf. Danke an Merlin123 für das Protokoll
 - (SmarthomeElektroniker) Verlauf: Energie und Wasser des vorigen Programms werden nicht mehr dem nächsten zugeschrieben. Meldet das Durchflussfeld 0, obwohl der Gerätezähler weitergelaufen ist, gilt der Gerätezähler
-- (SmarthomeElektroniker) Trockner: Meldet ein Modell das Türsignal umgekehrt (TE100CWP: im Betrieb „offen“), erkennt der Adapter das im laufenden Programm und dreht `state.signalDoor` um. Danke an Merlin123
 - (SmarthomeElektroniker) Robuster: Ein Fehler in einer Abfrage hält die Abfrageschleife nicht mehr an, Eco-Abfragen laufen nie doppelt, und leere Eco-Datenpunkte mit eigenen Einstellungen (z. B. Aufzeichnung) werden nicht mehr gelöscht
 
 ### 0.7.5 (2026-12-19)

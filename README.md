@@ -404,7 +404,6 @@ engineering work of the projects `MieleRESTServer` (akappner),
 - (SmarthomeElektroniker) Washing machine: programme 123 is now "Dark jeans" (was "Denim"), as in the Miele cloud. Thanks to deta and KPIotr89
 - (SmarthomeElektroniker) History: if the next programme started shortly after the end of the previous one, the first one was missing from the history. Thanks to Merlin123 for the log
 - (SmarthomeElektroniker) History: energy and water of the previous programme are no longer attributed to the next one. If the flow field reports 0 although the counter of the appliance has moved on, the counter is used
-- (SmarthomeElektroniker) Tumble dryer: if a model reports the door signal inverted (TE100CWP: "open" while running), the adapter detects this during a programme and inverts `state.signalDoor`. Thanks to Merlin123
 - (SmarthomeElektroniker) More robust: an error in one poll no longer stops the polling loop, eco queries never run twice at the same time, and empty eco states with settings of your own (e.g. recording) are no longer deleted
 
 ### 0.7.5 (2026-12-19)

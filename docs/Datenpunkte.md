@@ -32,7 +32,7 @@ Checkbox „Datenpunkt-Namen auf Deutsch" aktiv ist (Standard). Enum-Felder gibt
 | `state.startInMinutes` | Startvorwahl | number | min | verbleibende Startverzögerung |
 | `state.temperature` / `…Zone2` / `…Zone3` | Temperatur | number | °C | Ist-Temperatur je Zone (null = n/v) |
 | `state.targetTemperature` / `…Zone2` / `…Zone3` | Zieltemperatur | number | °C | Soll-Temperatur je Zone |
-| `state.signalDoor` | Tür offen | boolean | | Türsignal; meldet ein Trockner es umgekehrt, dreht der Adapter es um (`lib/tuersignal.js`) |
+| `state.signalDoor` | Tür offen | boolean | | Türsignal, wie das Gerät es meldet. Beim Trockner TE100CWP unzuverlässig: laut Nutzerbericht bleibt es nach dem ersten Öffnen auf `true` stehen, auch bei geschlossener Tür und im laufenden Programm (Forum, Merlin123) |
 | `state.signalInfo` | Info-Signal | boolean | | Info-Signal aktiv. Bei einer EK057S-Spülmaschine (G7766) steht `true` für eine leere PowerDisk; nach dem Austausch wieder `false` (Issue #25) |
 | `state.signalFailure` | Störungssignal | boolean | | Störung/Fehler aktiv |
 | `state.mobileStart` | MobileStart verfügbar | boolean | | MobileStart am Gerät freigegeben (RemoteEnable[2]) |
