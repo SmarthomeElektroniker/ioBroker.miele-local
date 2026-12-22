@@ -383,12 +383,12 @@ class MieleLocal extends utils.Adapter {
 
         // EcoFeedback (Energie/Wasser) per DOP2 – langsameres, separates Intervall
         if (this.config.ecoFeedback !== false) {
-            this.pollEco();
+            this.pollEco().catch(e => this.log.debug(`Eco: ${e.message}`));
             this.schleife('ecoTimer', () => this.pollEco(), MieleLocal.intervallMs(this.config.ecoInterval, 60, 10));
         }
 
         // Betriebsstunden: einmal beim Start, danach stuendlich - siehe pollHours().
-        this.pollHours();
+        this.pollHours().catch(e => this.log.debug(`Operating hours: ${e.message}`));
         this.schleife('hoursTimer', () => this.pollHours(), 60 * 60 * 1000);
 
         // Geraeteuhr auf Ortszeit halten (Standard aus): beim Start und danach stuendlich.
@@ -436,7 +436,7 @@ class MieleLocal extends utils.Adapter {
 
         // Sekundengenaue Rest-/Laufzeit per DOP2 2/256 – schneller 10s-Poll
         if (this.config.secondsTime !== false) {
-            this.pollSeconds();
+            this.pollSeconds().catch(e => this.log.debug(`Seconds: ${e.message}`));
             this.schleife(
                 'secTimer',
                 () => this.pollSeconds(),
@@ -2748,7 +2748,8 @@ class MieleLocal extends utils.Adapter {
                 return;
             }
             // Ein sofortiger Durchgang (nach einem Schreibbefehl) fragt alle, sonst nur die faelligen.
-            await this.pollAll(!immediate);
+            // Ein Fehler darf die Schleife nicht beenden - sonst fragt der Adapter bis zum Neustart nichts mehr.
+            await this.pollAll(!immediate).catch(e => this.log.debug(`Polling: ${e.message}`));
             this.schedulePoll(false);
         };
         const nextDelayMs = immediate ? 100 : interval;
@@ -3123,7 +3124,24 @@ class MieleLocal extends utils.Adapter {
         }
     }
 
-    async pollEco() {
+    /**
+     * Eco-Werte abfragen - nie zweimal gleichzeitig.
+     *
+     * Aufgerufen wird aus drei Zeitgebern (Regeltakt, Endspurt, Schlussablesung). Antwortet ein Geraet
+     * langsam, stauten sich die Anfragen am Modul. Wer dazukommt, bekommt den laufenden Durchgang.
+     *
+     * @returns {Promise<void>} fertig, wenn alle Geraete gefragt sind
+     */
+    pollEco() {
+        if (!this._ecoLauf) {
+            this._ecoLauf = this.ecoRunde().finally(() => {
+                this._ecoLauf = null;
+            });
+        }
+        return this._ecoLauf;
+    }
+
+    async ecoRunde() {
         if (!this._ecoAbsagen) {
             this._ecoAbsagen = {};
         }
@@ -3407,6 +3425,11 @@ class MieleLocal extends utils.Adapter {
             try {
                 const obj = await this.getObjectAsync(id);
                 if (!obj) {
+                    continue;
+                }
+                // Eingerichtete Aufzeichnung o. Ae. (common.custom) gehoert dem Nutzer - nichts loeschen.
+                if (obj.common && obj.common.custom && Object.values(obj.common.custom).some(Boolean)) {
+                    this.log.debug(`Eco ${deviceId}: ${sub} has custom settings, kept`);
                     continue;
                 }
                 const state = await this.getStateAsync(id);
@@ -5160,7 +5183,7 @@ class MieleLocal extends utils.Adapter {
                         this.clearTimeout(this.pollTimer);
                     }
                     this.setTimeout(async () => {
-                        await this.pollAll();
+                        await this.pollAll().catch(e => this.log.debug(`Polling: ${e.message}`));
                         this.schedulePoll(false);
                     }, 2600);
                 },
@@ -5235,7 +5258,7 @@ class MieleLocal extends utils.Adapter {
         // Der Dateibereich haengt an einem Objekt vom Typ meta - ohne das schlaegt writeFile fehl.
         await this.setForeignObjectNotExistsAsync(this.namespace, {
             type: 'meta',
-            common: { name: 'Dateien', type: 'meta.user' },
+            common: { name: 'Files', type: 'meta.user' },
             native: {},
         });
         await this.writeFileAsync(this.namespace, datei, text);

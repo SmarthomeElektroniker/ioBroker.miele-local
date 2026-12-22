@@ -149,7 +149,7 @@
     "type": "household",
     "compact": true,
     "connectionType": "local",
-    "dataSource": "push",
+    "dataSource": "poll",
     "adminUI": {
       "config": "json"
     },
