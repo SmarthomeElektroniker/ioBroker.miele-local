@@ -422,7 +422,7 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.7.6 (2026-12-24)
 - (SmarthomeElektroniker) Lehnt ein Gerät die Anfrage ab, nennt das Log jetzt die Ursache und was zu tun ist, statt nur „No Miele devices found“: **HTTP 404** heißt in der Regel, dass das Gerät die GroupID aus den Einstellungen nicht kennt, **HTTP 403**, dass der GroupKey nicht passt (Issue #36). Danke an woupi
 - (SmarthomeElektroniker) Anmeldung: Der Adapter fragt beide Miele-Server nach allen Haushalten des Kontos und nimmt den, den die Geräte im Netz ansagen. Bisher war es immer der erste. Passt keiner, steht das im Ergebnis, samt Rat; ein schon gespeicherter, passender Schlüssel wird dann nicht überschrieben (Issue #36). Danke an woupi
 - (SmarthomeElektroniker) Verlauf: Energie, Wasser und Dauer je Programm lassen sich auch in **influxdb** oder **sql** schreiben. Gibt es die gewählte Instanz nicht, gilt die Standard-History des Systems; läuft sie nicht oder lehnt sie ab, steht das im Log. Eine vorhandene Einstellung gilt unverändert weiter. Danke an deta
