@@ -5301,13 +5301,20 @@ class MieleLocal extends utils.Adapter {
                 const code = cloud.parseRedirectUrl(redirectUrl, challenge.state);
                 const tokens = await cloud.exchangeCode(challenge, code);
                 // Beide Miele-Server fragen und zugleich nachsehen, welchen Haushalt die Geraete im Netz ansagen
-                const [{ haushalte, ausgefallen }, imNetz] = await Promise.all([
-                    cloud.alleHaushalte(tokens.access_token, region),
+                const [antwort, imNetz] = await Promise.all([
+                    cloud.alleHaushalte(tokens.access_token, region).catch(fehler => ({ fehler })),
                     discover(6000, m => this.log.debug(m), this).catch(() => []),
                 ]);
-                ausgefallen.forEach(m => this.log.debug(`Login: a Miele server did not answer: ${m}`));
                 // Geraete melden Port 80 bzw. 443; andere Ports sind Push-Empfaenger wie dieser Adapter selbst
                 const gruppen = imNetz.filter(d => [80, 443].includes(d.port) && d.txt.group).map(d => d.txt.group);
+                // Auch Haushalte ohne Schluessel zeigen - sie fallen sonst still weg (Issue #36)
+                const gemeldet = (antwort.fehler || antwort).gemeldet || [];
+                anmeldung.haushaltZeilen(gemeldet, gruppen).forEach(z => this.log.info(`Login: ${z}`));
+                if (antwort.fehler) {
+                    throw antwort.fehler;
+                }
+                const { haushalte, ausgefallen } = antwort;
+                ausgefallen.forEach(m => this.log.debug(`Login: a Miele server did not answer: ${m}`));
                 const { haushalt: gk, passt } = cloud.haushaltBestimmen(haushalte, gruppen);
                 const behalten =
                     passt === false &&

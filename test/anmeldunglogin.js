@@ -25,6 +25,8 @@ describe('Login: Haushalt aus beiden Miele-Servern (Issue #36)', () => {
     /** Host -> Haushalte, HTTP-Status oder Error */
     let server;
     let gefragt;
+    /** Info-Zeilen des letzten Logins */
+    let zeilen;
 
     beforeEach(() => {
         gefragt = [];
@@ -72,6 +74,7 @@ describe('Login: Haushalt aus beiden Miele-Servern (Issue #36)', () => {
         });
         const alles = JSON.stringify([antwort.result, antwort.error, a.zeilen]);
         expect(alles, 'keine Werte im Text oder Log').to.not.match(/[ABC]{16}|geheim|zugang/);
+        zeilen = a.zeilen.filter(z => z.stufe === 'info').map(z => z.text);
         return { ...antwort, warnungen: a.zeilen.filter(z => z.stufe === 'warn').length };
     }
 
@@ -123,6 +126,28 @@ describe('Login: Haushalt aus beiden Miele-Servern (Issue #36)', () => {
             server = { [EU]: [gruppe(A)], [AS]: stoerung };
             expect((await login([A])).native.groupId).to.equal(A);
         }
+    });
+
+    it('je Haushalt eine Zeile, auch ohne GroupKey, und nie eine GroupID', async () => {
+        const ohne = { groupId: B, devices: [{}, {}, {}] };
+        server = { [EU]: [gruppe(A, 1), ohne], [AS]: [gruppe(C, 0)] };
+        const r = await login([B, B.toLowerCase()]);
+        expect(r.warnungen).to.equal(1);
+        expect(zeilen.filter(z => z.startsWith('Login: household'))).to.deep.equal([
+            'Login: household 1 of 3: server EU, 1 device(s), with GroupKey, announced by 0 of 2 appliance(s) in your network',
+            'Login: household 2 of 3: server EU, 3 device(s), WITHOUT GroupKey, announced by 2 of 2 appliance(s) in your network',
+            'Login: household 3 of 3: server AS, 0 device(s), with GroupKey, announced by 0 of 2 appliance(s) in your network',
+        ]);
+    });
+
+    it('nur ein Haushalt ohne GroupKey: Fehlermeldung, die Zeile steht trotzdem im Log', async () => {
+        server = { [EU]: [{ groupId: B, devices: [{}] }], [AS]: [] };
+        const r = await login([]);
+        expect(r.error).to.be.a('string');
+        expect(r.native).to.equal(undefined);
+        expect(zeilen).to.include(
+            'Login: household 1 of 1: server EU, 1 device(s), WITHOUT GroupKey, no appliance found in your network to compare with',
+        );
     });
 
     it('beide ohne Haushalt oder gestoert: Fehlermeldung, nichts gespeichert', async () => {
