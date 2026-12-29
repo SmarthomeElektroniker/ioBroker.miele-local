@@ -5344,7 +5344,9 @@ class MieleLocal extends utils.Adapter {
                 const tokens = await cloud.exchangeCode(challenge, code);
                 // Beide Miele-Server fragen und zugleich nachsehen, welchen Haushalt die Geraete im Netz ansagen
                 const [antwort, imNetz] = await Promise.all([
-                    cloud.alleHaushalte(tokens.access_token, region).catch(fehler => ({ fehler })),
+                    cloud
+                        .alleHaushalte(tokens.access_token, region, t => this.log.info(`Login: answer of ${t}`))
+                        .catch(fehler => ({ fehler })),
                     discover(6000, m => this.log.debug(m), this).catch(() => []),
                 ]);
                 // Push-Empfaenger wie dieser Adapter selbst hat discover() schon aussortiert (discovery.keinGeraetWeil)
@@ -5369,6 +5371,8 @@ class MieleLocal extends utils.Adapter {
                     imNetz: gruppen.length,
                     ausfall: ausgefallen.length > 0,
                     behalten,
+                    leer: haushalte.every(h => !h.devices.length),
+                    land: challenge.cc,
                 });
                 if (passt === false) {
                     this.log.warn(`Login: ${result}`);
@@ -5390,7 +5394,10 @@ class MieleLocal extends utils.Adapter {
                             region: gk.region,
                         },
                         saveConfig: true,
-                        result,
+                        // Der Admin zeigt einen freien Text nicht an, wenn zugleich Einstellungen (native) kommen -
+                        // nur einen, den die jsonConfig unter "result" kennt. Deshalb blieb das Ergebnis unsichtbar.
+                        result: 'loginResult',
+                        args: [result],
                     },
                     obj.callback,
                 );

@@ -27,6 +27,9 @@ function texteAusConfig(knoten, aus = new Set()) {
         for (const [name, wert] of Object.entries(knoten)) {
             if (TEXTFELDER.includes(name) && typeof wert === 'string' && wert.trim()) {
                 aus.add(wert);
+            } else if (name === 'result' && wert && typeof wert === 'object') {
+                // sendTo-Ergebnisse: Schluessel -> Text
+                Object.values(wert).forEach(t => aus.add(t));
             } else {
                 texteAusConfig(wert, aus);
             }

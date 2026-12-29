@@ -216,6 +216,9 @@
                     "jsonData": "{ \"redirectUrl\": \"${data.redirectUrl}\", \"region\": \"${data.region}\" }",
                     "variant": "contained",
                     "useNative": true,
+                    "result": {
+                        "loginResult": "Login result: %s"
+                    },
                     "xs": 12,
                     "sm": 6,
                     "md": 4,

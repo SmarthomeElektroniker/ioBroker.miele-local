@@ -72,8 +72,9 @@ the appliance belongs to and sign in again with that account. A request without 
 
 **The login says that no household matches?** The adapter asks both Miele servers for all households of your account
 and compares them with what the appliances announce in your network. If none matches, Miele does not hand out the
-key of your appliances for this account. Sign in with your other Miele account if you have one; otherwise set up the
-appliances again in the Miele app and repeat the login.
+key of your appliances for this account. Miele keeps a separate account per country, even for the same email
+address: check first that the country on the *Login* tab is the one set in the Miele app. Sign in with your other Miele
+account if you have one; otherwise set up the appliances again in the Miele app and repeat the login.
 
 **403 although you signed in again?** The internal clock of the Wi-Fi module may be wrong (reported in another
 project, not measured by us). Disconnect the appliance from the power supply for a minute, then wait a few minutes.

@@ -10,6 +10,7 @@ const { EventEmitter } = require('node:events');
 const https = require('node:https');
 const suche = require('../lib/discovery');
 const cloud = require('../lib/cloud');
+const schema = require('../admin/jsonConfig.json').items.tabLogin.items.fetchKey;
 const { attrappe } = require('./lib/adapterattrappe');
 
 const A = 'AAAAAAAAAAAAAAAA';
@@ -72,6 +73,12 @@ describe('Login: Haushalt aus beiden Miele-Servern (Issue #36)', () => {
             callback: {},
             message: { redirectUrl: 'miele://oauth2-code/?code=x&state=s1', region },
         });
+        // Der Admin setzt args in den Text der jsonConfig ein; geprueft wird, was der Nutzer liest.
+        if (antwort.result) {
+            expect(schema.result[antwort.result], 'Ergebnis in der jsonConfig').to.match(/%s/);
+            antwort = { ...antwort, result: antwort.args[0] };
+            delete antwort.args;
+        }
         const alles = JSON.stringify([antwort.result, antwort.error, a.zeilen]);
         expect(alles, 'keine Werte im Text oder Log').to.not.match(/[ABC]{16}|geheim|zugang/);
         zeilen = a.zeilen.filter(z => z.stufe === 'info').map(z => z.text);
@@ -182,6 +189,24 @@ describe('Login: Haushalt aus beiden Miele-Servern (Issue #36)', () => {
         const r = await login([C], { config: { groupId: C, groupKey: 'alt' } });
         expect(r.native).to.equal(undefined);
         expect(r.error).to.match(/Nothing was saved/);
+    });
+
+    it('nur leere Haushalte, keiner passt (Issue #36, woupi): Land pruefen statt neu anlernen', async () => {
+        server = { [EU]: [gruppe(A, 0)], [AS]: [gruppe(B, 0)] };
+        const r = await login([C, C, C]);
+        expect(r.result).to.match(/None of the 2 households.*country "de".*Do not set up the appliances again/);
+        expect(r.warnungen).to.equal(1);
+    });
+
+    it('der Aufbau der Antwort steht im Log, Werte und Kennungen nicht', async () => {
+        server = { [EU]: [{ ...gruppe(A, 1), name: 'Zuhause', '000111111111': 1 }], [AS]: { items: [], next: 'x' } };
+        await login([A]);
+        expect(zeilen).to.include(
+            'Login: answer of server EU: list with 1 entries; fields: groupId, groupKey, devices, name, ?; no paging headers',
+        );
+        expect(zeilen).to.include('Login: answer of server AS: no list but fields: items, next; no paging headers');
+        expect(zeilen.join()).to.not.match(/Zuhause|000111111111/);
+        expect(cloud.aufbauText([], { link: 'geheim', date: 'x' })).to.match(/paging headers: link$/);
     });
 
     it('ohne Vergleich im Netz: der erste Haushalt mit Geraeten', () => {
