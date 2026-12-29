@@ -76,7 +76,8 @@ Anfrage ohne Signatur, etwa mit `curl`, beantworten die Module immer mit 404; da
 **Der Login meldet, dass kein Haushalt passt?** Der Adapter fragt beide Miele-Server nach allen Haushalten des
 Kontos und vergleicht sie mit dem, was die Geräte im Netz ansagen. Passt keiner, gibt Miele den Schlüssel der
 Geräte für dieses Konto nicht heraus. Wer ein weiteres Miele-Konto hat, meldet sich damit an; sonst die Geräte in
-der Miele-App neu anlernen und den Login wiederholen.
+der Miele-App neu anlernen und den Login wiederholen. Miele führt je Land ein eigenes Konto, auch bei gleicher E-Mail-Adresse:
+Prüfe deshalb zuerst, ob das Land im Reiter *Anmeldung* dasselbe ist wie in der Miele-App.
 
 **403, obwohl neu angemeldet?** Vielleicht geht die innere Uhr des WLAN-Moduls falsch (so berichtet in einem anderen
 Projekt, von uns nicht gemessen). Das Gerät eine Minute vom Strom trennen und danach ein paar Minuten warten.

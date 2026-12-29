@@ -5311,7 +5311,7 @@ class MieleLocal extends utils.Adapter {
         try {
             if (obj.command === 'getAuthUrl') {
                 const cc = (obj.message && obj.message.country) || this.config.country || 'de';
-                const { url, challenge } = cloud.buildAuthorizeUrl(cc);
+                const { url, challenge } = cloud.buildAuthorizeUrl(cc, await cloud.anmeldeAdressen(cc));
                 this.oauth[challenge.state] = challenge;
                 this.log.info(`Login URL (open in browser): ${url}`);
                 // `openUrl` lässt den Admin die Login-Seite im Browser öffnen.
