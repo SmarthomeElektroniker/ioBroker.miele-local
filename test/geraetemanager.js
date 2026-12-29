@@ -253,6 +253,21 @@ describe('Geräte-Manager', () => {
         expect(versteckt(m, { s: { val: 1 }, m: { val: false } })).to.equal(true);
     });
 
+    it('Tür offen: bei Waschmaschine und Trockner nicht im Betrieb, sonst wie gemeldet (Merlin123)', () => {
+        const offen = s => ({ v: { val: true }, s: { val: s } });
+        for (const art of [1, 2, 24]) {
+            const z = zeilen(karte(OFEN, true, art), OFEN)['state.signalDoor'];
+            expect(z.dependsOnStates.s).to.equal(`${NS}.${OFEN}.state.status`);
+            expect(versteckt(z, offen(5)), `${art} läuft`).to.equal(true);
+            for (const s of [1, 3, 6, 7]) {
+                expect(versteckt(z, offen(s)), `${art} Status ${s}`).to.equal(false);
+            }
+            expect(versteckt(z, { v: { val: true } }), 'Status unbekannt').to.equal(false);
+            expect(versteckt(z, { v: { val: false }, s: { val: 3 } })).to.equal(true);
+        }
+        expect(versteckt(zeilen(karte(OFEN, true, 12), OFEN)['state.signalDoor'], offen(5)), 'Backofen').to.equal(false);
+    });
+
     it('Knöpfe nach Zustand: Aus → Ein; bereit → Start, Aus; läuft → Pause, Stopp; pausiert → Start, Stopp', () => {
         const wm = (status, mobileStart = true) => gm.angebot({ deviceType: 1, status, mobileStart, verbunden: true });
         expect(wm(1)).to.deep.equal(['powerOn']);
