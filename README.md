@@ -141,7 +141,7 @@ their buttons with them, VIS can do the same.
 **Cooker hoods with protocol version 2** (`info.protocolVersion`, e.g. Wi-Fi module EK039W) additionally get
 `control.ventilationStep`: write 0 (off) to 4 (booster). Light and fan level go over the older Dop1 protocol there,
 and a command only counts as done when the hood reports the new state. Written from the findings of
-[ha-miele-at-lan](https://github.com/tiehfood/ha-miele-at-lan) (measured on an EK039W), not tested on a hood of our own.
+[ha-miele-at-lan](https://github.com/tiehfood/ha-miele-at-lan) (measured on an EK039W), tested only on a simulated hood so far: stay next to it when you switch it for the first time.
 
 **Remaining time that stands still.** Some appliances report the remaining time only once, when
 the programme starts, and never update it in `/State` while display and app count down (seen on
@@ -413,13 +413,16 @@ engineering work of the projects `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.8.0 (2026-12-29)
 - (meistermopper, SmarthomeElektroniker) Search: push listeners and time servers that announce themselves next to the appliances (a second ioBroker instance, miele-unbound, Home Assistant) are no longer taken for appliances. What was skipped, and why, is in the log on level debug (PR #38)
-- (SmarthomeElektroniker) Cooker hoods with protocol version 2 (e.g. DA 3598 with EK039W): `control.lightOn`/`lightOff` use the older Dop1 protocol instead of failing with HTTP 404, new `state.ventilationStep` and `control.ventilationStep` (0 = off to 4 = booster). Based on the findings of ha-miele-at-lan, not tested on a hood of our own (issue #40). Thanks to Loonsch
+- (SmarthomeElektroniker) Cooker hoods with protocol version 2 (e.g. DA 3598 with EK039W): `control.lightOn`/`lightOff` use the older Dop1 protocol instead of failing with HTTP 404, new `state.ventilationStep` and `control.ventilationStep` (0 = off to 4 = booster). **This control is new and has only been tested on a simulated hood**, based on the findings of ha-miele-at-lan: stay next to the hood when you switch it for the first time (issue #40). Thanks to Loonsch
 - (SmarthomeElektroniker) Hobs KMDA7876 and KMDA7634: `state.ventilationStep` shows the level of the built-in extractor, read-only (issue #35). Thanks to LeideX
 - (SmarthomeElektroniker) Login: the result is now shown in the admin. If Miele lists no appliance at all for the account, it says to check the country first instead of setting up the appliances again; the log describes the structure of Miele's answer without any values (issue #36). Thanks to woupi
 - (SmarthomeElektroniker) Login for Poland and Italy: the login page opens again, Miele uses a different address for these two countries
 - (SmarthomeElektroniker) The button "Search now" shows what was found
+- (SmarthomeElektroniker) Cooker hoods and cooling appliances: no programme history and no fast polling any more, "in use" only means "switched on" there. A history that already exists stays
+- (SmarthomeElektroniker) Device card: "Door open" is no longer shown while a washing machine or tumble dryer is running; `state.signalDoor` still holds what the appliance reports. Thanks to Merlin123
+- (SmarthomeElektroniker) `state.mobileStart` now also works on newer washing machines and tumble dryers that send `RemoteStatus` instead of `RemoteEnable`
 
 ### 0.7.7 (2026-12-26)
 - (SmarthomeElektroniker) Login: the log now shows one line per household Miele returns: which server, how many devices, with or without GroupKey, and whether your appliances announce it. Households without a GroupKey used to be skipped silently (issue #36). Thanks to woupi

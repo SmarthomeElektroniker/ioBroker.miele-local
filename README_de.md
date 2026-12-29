@@ -144,8 +144,8 @@ ihre Knöpfe damit ein und aus, VIS kann das genauso.
 **Dunstabzüge mit Protokollversion 2** (`info.protocolVersion`, etwa WLAN-Modul EK039W) bekommen zusätzlich
 `control.ventilationStep`: 0 (aus) bis 4 (Booster) schreiben. Licht und Lüfterstufe laufen dort über das ältere
 Dop1-Protokoll, und ein Befehl gilt erst als ausgeführt, wenn die Haube den neuen Zustand meldet. Geschrieben nach den
-Befunden von [ha-miele-at-lan](https://github.com/tiehfood/ha-miele-at-lan) (gemessen an einem EK039W), nicht an einer
-eigenen Haube getestet.
+Befunden von [ha-miele-at-lan](https://github.com/tiehfood/ha-miele-at-lan) (gemessen an einem EK039W), bisher nur an einer
+nachgebauten Haube getestet: Bleib beim ersten Schalten daneben stehen.
 
 **Restzeit, die stehen bleibt.** Manche Geräte melden die Restzeit nur einmal beim Programmstart
 und ändern sie in `/State` nicht mehr, während Display und App herunterzählen (gesehen beim
@@ -430,13 +430,16 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.8.0 (2026-12-29)
 - (meistermopper, SmarthomeElektroniker) Suche: Push-Empfänger und Zeitdienste, die sich neben den Geräten ansagen (eine zweite ioBroker-Instanz, miele-unbound, Home Assistant), gelten nicht mehr als Gerät. Was aussortiert wurde und warum, steht auf Stufe debug im Log (PR #38)
-- (SmarthomeElektroniker) Dunstabzüge mit Protokollversion 2 (etwa DA 3598 mit EK039W): `control.lightOn`/`lightOff` gehen über das ältere Dop1-Protokoll, statt mit HTTP 404 zu scheitern; neu sind `state.ventilationStep` und `control.ventilationStep` (0 = aus bis 4 = Booster). Nach den Befunden von ha-miele-at-lan, nicht an einer eigenen Haube getestet (Issue #40). Danke an Loonsch
+- (SmarthomeElektroniker) Dunstabzüge mit Protokollversion 2 (etwa DA 3598 mit EK039W): `control.lightOn`/`lightOff` gehen über das ältere Dop1-Protokoll, statt mit HTTP 404 zu scheitern; neu sind `state.ventilationStep` und `control.ventilationStep` (0 = aus bis 4 = Booster). **Diese Steuerung ist neu und bisher nur an einer nachgebauten Haube getestet**, nach den Befunden von ha-miele-at-lan: Bleib beim ersten Schalten neben der Haube stehen (Issue #40). Danke an Loonsch
 - (SmarthomeElektroniker) Kochfelder KMDA7876 und KMDA7634: `state.ventilationStep` zeigt die Stufe des eingebauten Abzugs, nur lesend (Issue #35). Danke an LeideX
 - (SmarthomeElektroniker) Anmeldung: Das Ergebnis erscheint jetzt im Admin. Nennt Miele für das Konto gar kein Gerät, rät es, zuerst das Land zu prüfen, statt die Geräte neu anzulernen; das Log beschreibt den Aufbau von Mieles Antwort, ohne Werte (Issue #36). Danke an woupi
 - (SmarthomeElektroniker) Anmeldung für Polen und Italien: Die Anmeldeseite öffnet sich wieder, Miele nutzt für beide Länder eine andere Adresse
 - (SmarthomeElektroniker) Der Knopf „Jetzt suchen“ zeigt an, was gefunden wurde
+- (SmarthomeElektroniker) Dunstabzüge und Kühlgeräte: kein Programmverlauf und kein schneller Abfragetakt mehr, „In Betrieb“ heißt dort nur „eingeschaltet“. Ein schon vorhandener Verlauf bleibt stehen
+- (SmarthomeElektroniker) Gerätekarte: „Tür offen“ erscheint nicht mehr, solange Waschmaschine oder Trockner laufen; `state.signalDoor` zeigt weiter, was das Gerät meldet. Danke an Merlin123
+- (SmarthomeElektroniker) `state.mobileStart` funktioniert jetzt auch an neueren Waschmaschinen und Trocknern, die `RemoteStatus` statt `RemoteEnable` senden
 
 ### 0.7.7 (2026-12-26)
 - (SmarthomeElektroniker) Anmeldung: Das Log zeigt jetzt je Haushalt, den Miele nennt, eine Zeile: welcher Server, wie viele Geräte, mit oder ohne GroupKey und ob deine Geräte ihn im Netz ansagen. Haushalte ohne GroupKey fielen bisher still weg (Issue #36). Danke an woupi
