@@ -13,7 +13,9 @@ on:
       - "v[0-9]+.[0-9]+.[0-9]+-**"
   pull_request: {}
 
-# Cancel previous PR/branch runs when a new commit is pushed
+# Cancel previous PR/branch runs when a new commit is pushed.
+# The ioBroker repository checker requires exactly these two lines (W3009). On main this also
+# cancels a re-run that is still waiting for a runner (2026-12-26, issue #39) - so do not push there meanwhile.
 concurrency:
   group: ${{ github.ref }}
   cancel-in-progress: true
@@ -36,7 +38,12 @@ jobs:
     needs: [check-and-lint]
     if: contains(github.event.head_commit.message, '[skip ci]') == false
     runs-on: ${{ matrix.os }}
+    # Counts from the start of a job. A job that never gets a (macOS) runner is given up by GitHub
+    # after 15 minutes regardless - repeat it with "Re-run failed jobs", do not drop it from the matrix.
+    timeout-minutes: 25
     strategy:
+      # A failure on one system must not hide the results of the others
+      fail-fast: false
       matrix:
         node-version: [22.x, 24.x, 26.x]
         os: [ubuntu-latest, windows-latest, macos-latest]
