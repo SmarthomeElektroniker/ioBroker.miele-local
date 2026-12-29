@@ -60,8 +60,8 @@ describe('Login: Haushalt aus beiden Miele-Servern (Issue #36)', () => {
     });
 
     /** Login durchspielen; netz = angesagte Gruppen */
-    async function login(netz, { config = {}, region = 'EU', port = 80 } = {}) {
-        suche.discover = async () => netz.map((g, i) => ({ ip: `192.0.2.${i + 1}`, port, txt: { group: g } }));
+    async function login(netz, { config = {}, region = 'EU' } = {}) {
+        suche.discover = async () => netz.map((g, i) => ({ ip: `192.0.2.${i + 1}`, port: 80, txt: { group: g } }));
         const a = attrappe(config);
         a.oauth = { s1: { state: 's1', cc: 'de', clientId: 'c', verifier: 'v' } };
         let antwort;
@@ -182,13 +182,6 @@ describe('Login: Haushalt aus beiden Miele-Servern (Issue #36)', () => {
         const r = await login([C], { config: { groupId: C, groupKey: 'alt' } });
         expect(r.native).to.equal(undefined);
         expect(r.error).to.match(/Nothing was saved/);
-    });
-
-    it('der eigene Push-Empfaenger (Port 18082) zaehlt nicht als Geraet', async () => {
-        server = { [EU]: [gruppe(A), gruppe(B)], [AS]: [] };
-        const r = await login([B], { port: 18082 });
-        expect(r.native.groupId).to.equal(A);
-        expect(r.result).to.match(/No appliance was found/);
     });
 
     it('ohne Vergleich im Netz: der erste Haushalt mit Geraeten', () => {

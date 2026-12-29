@@ -501,9 +501,11 @@ class MieleLocal extends utils.Adapter {
         const seenIp = new Set();
         /** IP -> Vergleich der mDNS-Ansage mit der eingestellten GroupID */
         const gruppen = new Map();
+        let gesucht = false;
         if (this.config.autoDiscover !== false) {
             try {
                 const list = await discover(6000, m => this.log.debug(m), this);
+                gesucht = true;
                 for (const d of list) {
                     const gruppe = anmeldung.gruppeVergleichen(d.txt.group, groupId);
                     gruppen.set(d.ip, gruppe);
@@ -611,7 +613,8 @@ class MieleLocal extends utils.Adapter {
             }
         }
 
-        if (found.length) {
+        // Auch eine leere Liste schreiben, sonst bliebe ein frueher faelschlich gemeldeter Dienst fuer immer stehen.
+        if (found.length || gesucht) {
             await this.setStateAsync('info.discoveredDevices', { val: JSON.stringify(found), ack: true });
         }
 
@@ -5305,8 +5308,8 @@ class MieleLocal extends utils.Adapter {
                     cloud.alleHaushalte(tokens.access_token, region).catch(fehler => ({ fehler })),
                     discover(6000, m => this.log.debug(m), this).catch(() => []),
                 ]);
-                // Geraete melden Port 80 bzw. 443; andere Ports sind Push-Empfaenger wie dieser Adapter selbst
-                const gruppen = imNetz.filter(d => [80, 443].includes(d.port) && d.txt.group).map(d => d.txt.group);
+                // Push-Empfaenger wie dieser Adapter selbst hat discover() schon aussortiert (discovery.keinGeraetWeil)
+                const gruppen = imNetz.filter(d => d.txt.group).map(d => d.txt.group);
                 // Auch Haushalte ohne Schluessel zeigen - sie fallen sonst still weg (Issue #36)
                 const gemeldet = (antwort.fehler || antwort).gemeldet || [];
                 anmeldung.haushaltZeilen(gemeldet, gruppen).forEach(z => this.log.info(`Login: ${z}`));
