@@ -1043,7 +1043,9 @@ class MieleLocal extends utils.Adapter {
         const z = {
             deviceType: dev && dev.deviceType != null ? Number(dev.deviceType) : Number(await lies('info.deviceType')),
             status: await lies('state.status'),
-            mobileStart: !!(await lies('state.mobileStart')),
+            // Aus RemoteStatus gelesen heisst nur "am Geraet freigegeben". Dass so ein Modul den Start lokal annimmt, ist
+            // nicht belegt (TE100CWP: alle DOP2-Adressen 404) - also kein Start-Knopf.
+            mobileStart: !(dev && dev.ohneRemoteEnable) && !!(await lies('state.mobileStart')),
             verbunden: verbunden !== undefined ? verbunden : !!(await lies('info.connected')),
             licht: await lies('state.light'),
         };
@@ -1276,7 +1278,11 @@ class MieleLocal extends utils.Adapter {
             deviceType: dev ? dev.deviceType : null,
             german: this.config.germanNames !== false,
             sprache: this.textSprache(),
+            ohneRemoteEnable: !('RemoteEnable' in state),
         };
+        if (dev && ('RemoteStatus' in state || 'RemoteEnable' in state)) {
+            dev.ohneRemoteEnable = ctx.ohneRemoteEnable;
+        }
         // Unmoegliche Sprünge nach "Aus" gar nicht erst in die Datenpunkte lassen - sonst
         // schreiben Status, Restzeit und Laufzeit gemeinsam Unsinn (siehe statusPlausibel).
         if ('Status' in state && !(await this.statusPlausibel(deviceId, state.Status))) {
@@ -1401,7 +1407,7 @@ class MieleLocal extends utils.Adapter {
                 await this.setStateChangedAsync(`${deviceId}.state.progress`, { val: prozent, ack: true });
             }
         }
-        if (statusVal != null || 'RemoteEnable' in state || 'Light' in state) {
+        if (statusVal != null || 'RemoteEnable' in state || 'RemoteStatus' in state || 'Light' in state) {
             await this.angebotAktualisieren(deviceId, true);
         }
 
