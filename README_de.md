@@ -104,7 +104,7 @@ Jedes Gerät wird ein Objekt mit seiner Seriennummer als Kennung. Darunter:
 | `fullRemoteControl` | Fernsteuerung im Gerätemenü eingeschaltet (erstes Element) |
 | `smartGrid` | SmartGrid eingeschaltet, nur Waschmaschinen und Trockner (zweites Element) |
 | `light`, `spinningSpeed`, `dryingStepText` | gerätespezifisch |
-| `ventilationStep` | nur Dunstabzug: Lüfterstufe, 0 = aus, 1-3, 4 = Booster, 5 = zweiter Booster |
+| `ventilationStep` | Dunstabzug, nur lesend auch die Kochfelder KMDA7634/KMDA7876: Lüfterstufe, 0 = aus, 1-3, 4 = Booster, 5 = zweiter Booster |
 
 Rohwert und `…Text` stehen mit Absicht nebeneinander: Mit der Zahl rechnet und zeichnet man, den
 Text zeigt man an. Seit 0.3.37 trägt der Rohwert die Klartextliste selbst, der Textdatenpunkt

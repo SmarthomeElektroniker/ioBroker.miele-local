@@ -101,7 +101,7 @@ Every appliance becomes one device with its serial number as the ID. Below it:
 | `fullRemoteControl` | remote control enabled in the appliance settings (first element) |
 | `smartGrid` | SmartGrid enabled, washing machines and dryers only (second element) |
 | `light`, `spinningSpeed`, `dryingStepText` | appliance-specific |
-| `ventilationStep` | cooker hoods only: fan level, 0 = off, 1-3, 4 = booster, 5 = second booster |
+| `ventilationStep` | cooker hoods, and read-only on the hobs KMDA7634/KMDA7876: fan level, 0 = off, 1-3, 4 = booster, 5 = second booster |
 
 The raw numbers and their `…Text` counterparts exist side by side on purpose: the raw value is
 what you compare and chart, the text is what you display. Since 0.3.37 the raw value itself

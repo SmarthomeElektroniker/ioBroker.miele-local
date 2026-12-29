@@ -873,7 +873,8 @@ class MieleLocal extends utils.Adapter {
         }
         // State-States (gerätespezifische Felder nur beim passenden Gerätetyp, siehe fieldAllowed)
         for (const key of Object.keys(objdef.STATE_FIELDS)) {
-            if (!objdef.fieldAllowed(key, deviceType)) {
+            const abzug = key === 'VentilationStep' && dunstabzug.istKochfeldMitAbzug(techType);
+            if (!abzug && !objdef.fieldAllowed(key, deviceType)) {
                 continue;
             }
             for (const s of objdef.STATE_FIELDS[key].states) {
@@ -1287,6 +1288,9 @@ class MieleLocal extends utils.Adapter {
         // Steht die Restzeit im laufenden Programm still, rechnet der Adapter sie hoch - siehe
         // lib/restzeit.js. Ebenfalls vor dem Dekodieren: Programmende und Fortschritt folgen dann.
         state = await this.restzeitSchaetzen(deviceId, state);
+        // Kochfeld mit eingebautem Abzug: Die Stufe steckt in ExtendedState (Issue #35).
+        const mitAbzug = !!dev && dunstabzug.istKochfeldMitAbzug(dev.techType);
+        state = mitAbzug ? dunstabzug.abzugErgaenzen(state, dev.techType) : state;
         // Fuer die Einschalt-Erkennung: was stand vorher da?
         const statusVorher =
             'Status' in state ? ((await this.getStateAsync(`${deviceId}.state.status`)) || {}).val : null;
@@ -1295,7 +1299,7 @@ class MieleLocal extends utils.Adapter {
             if (!(key in state)) {
                 continue;
             }
-            if (!objdef.fieldAllowed(key, ctx.deviceType)) {
+            if (!objdef.fieldAllowed(key, ctx.deviceType) && !(key === 'VentilationStep' && mitAbzug)) {
                 continue;
             }
             const pairs = def.decode(state[key], ctx);

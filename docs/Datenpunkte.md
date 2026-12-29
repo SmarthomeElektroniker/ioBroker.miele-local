@@ -40,7 +40,7 @@ Checkbox „Datenpunkt-Namen auf Deutsch" aktiv ist (Standard). Enum-Felder gibt
 | `state.smartGrid` | SmartGrid aktiv | boolean | | nur Waschen/Trocknen (RemoteEnable[1]) |
 | `state.remoteEnableRaw` | Fernsteuer-Freigabe (Rohwert) | string | | RemoteEnable-Array (Rohwert) |
 | `state.light` | Licht | boolean | | Beleuchtung an |
-| `state.ventilationStep` | Lüfterstufe | number | | nur Dunstabzug: 0 = aus, 1–3, 4 = Booster, 5 = Booster 2 |
+| `state.ventilationStep` | Lüfterstufe | number | | Dunstabzug: 0 = aus, 1–3, 4 = Booster, 5 = Booster 2. Kochfelder KMDA7634/KMDA7876: aus ExtendedState Byte 62, nur lesend |
 | `state.spinningSpeed` | Schleuderdrehzahl | number | rpm | nur Waschmaschine |
 | `state.dryingStepText` / `state.dryingStep` | Trockenstufe | string/number | | nur Trockner |
 | `state.processAction` | Prozess-Aktion | number | | interner Zustand |
