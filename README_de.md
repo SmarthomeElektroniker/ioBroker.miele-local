@@ -430,6 +430,14 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (meistermopper, SmarthomeElektroniker) Suche: Push-Empfänger und Zeitdienste, die sich neben den Geräten ansagen (eine zweite ioBroker-Instanz, miele-unbound, Home Assistant), gelten nicht mehr als Gerät. Was aussortiert wurde und warum, steht auf Stufe debug im Log (PR #38)
+- (SmarthomeElektroniker) Dunstabzüge mit Protokollversion 2 (etwa DA 3598 mit EK039W): `control.lightOn`/`lightOff` gehen über das ältere Dop1-Protokoll, statt mit HTTP 404 zu scheitern; neu sind `state.ventilationStep` und `control.ventilationStep` (0 = aus bis 4 = Booster). Nach den Befunden von ha-miele-at-lan, nicht an einer eigenen Haube getestet (Issue #40). Danke an Loonsch
+- (SmarthomeElektroniker) Kochfelder KMDA7876 und KMDA7634: `state.ventilationStep` zeigt die Stufe des eingebauten Abzugs, nur lesend (Issue #35). Danke an LeideX
+- (SmarthomeElektroniker) Anmeldung: Das Ergebnis erscheint jetzt im Admin. Nennt Miele für das Konto gar kein Gerät, rät es, zuerst das Land zu prüfen, statt die Geräte neu anzulernen; das Log beschreibt den Aufbau von Mieles Antwort, ohne Werte (Issue #36). Danke an woupi
+- (SmarthomeElektroniker) Anmeldung für Polen und Italien: Die Anmeldeseite öffnet sich wieder, Miele nutzt für beide Länder eine andere Adresse
+- (SmarthomeElektroniker) Der Knopf „Jetzt suchen“ zeigt an, was gefunden wurde
+
 ### 0.7.7 (2026-12-26)
 - (SmarthomeElektroniker) Anmeldung: Das Log zeigt jetzt je Haushalt, den Miele nennt, eine Zeile: welcher Server, wie viele Geräte, mit oder ohne GroupKey und ob deine Geräte ihn im Netz ansagen. Haushalte ohne GroupKey fielen bisher still weg (Issue #36). Danke an woupi
 

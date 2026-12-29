@@ -413,6 +413,14 @@ engineering work of the projects `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (meistermopper, SmarthomeElektroniker) Search: push listeners and time servers that announce themselves next to the appliances (a second ioBroker instance, miele-unbound, Home Assistant) are no longer taken for appliances. What was skipped, and why, is in the log on level debug (PR #38)
+- (SmarthomeElektroniker) Cooker hoods with protocol version 2 (e.g. DA 3598 with EK039W): `control.lightOn`/`lightOff` use the older Dop1 protocol instead of failing with HTTP 404, new `state.ventilationStep` and `control.ventilationStep` (0 = off to 4 = booster). Based on the findings of ha-miele-at-lan, not tested on a hood of our own (issue #40). Thanks to Loonsch
+- (SmarthomeElektroniker) Hobs KMDA7876 and KMDA7634: `state.ventilationStep` shows the level of the built-in extractor, read-only (issue #35). Thanks to LeideX
+- (SmarthomeElektroniker) Login: the result is now shown in the admin. If Miele lists no appliance at all for the account, it says to check the country first instead of setting up the appliances again; the log describes the structure of Miele's answer without any values (issue #36). Thanks to woupi
+- (SmarthomeElektroniker) Login for Poland and Italy: the login page opens again, Miele uses a different address for these two countries
+- (SmarthomeElektroniker) The button "Search now" shows what was found
+
 ### 0.7.7 (2026-12-26)
 - (SmarthomeElektroniker) Login: the log now shows one line per household Miele returns: which server, how many devices, with or without GroupKey, and whether your appliances announce it. Households without a GroupKey used to be skipped silently (issue #36). Thanks to woupi
 
