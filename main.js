@@ -1414,7 +1414,7 @@ class MieleLocal extends utils.Adapter {
             } else if (dev.einSeit == null) {
                 dev.einSeit = Date.now();
             }
-            dev.active = takt.imBetriebstakt(statusVal, dev.einSeit, Date.now());
+            dev.active = takt.imBetriebstakt(statusVal, dev.einSeit, Date.now(), dev.deviceType);
             // Endet ein Programm, laeuft die Eco-Abfrage noch eine Weile nach - der
             // Schlussstand steht oft erst nach dem Statuswechsel fest.
             const laeuftJetzt = statusVal === 5 || statusVal === 6;
@@ -1522,6 +1522,14 @@ class MieleLocal extends utils.Adapter {
         const laeuft = statusVal === 5 || statusVal === 6;
         let offen = this._cycles[deviceId];
         const geraet = this.devices && this.devices[deviceId];
+        if (geraet && takt.OHNE_PROGRAMM.has(Number(geraet.deviceType))) {
+            // Kein Programm, kein Verlauf. Einen von frueher offenen Lauf schliessen, ohne ihn zu buchen.
+            const seit = await this.getStateAsync(ids.h(deviceId, 'runningSince'));
+            if (seit && Number(seit.val) > 0) {
+                await this.setStateAsync(ids.h(deviceId, 'runningSince'), { val: 0, ack: true });
+            }
+            return;
+        }
 
         /*
          * Neues Programm innerhalb der Karenzzeit: Das Geraet meldete "Ende" und danach wieder eine
