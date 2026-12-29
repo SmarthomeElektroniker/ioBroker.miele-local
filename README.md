@@ -101,6 +101,7 @@ Every appliance becomes one device with its serial number as the ID. Below it:
 | `fullRemoteControl` | remote control enabled in the appliance settings (first element) |
 | `smartGrid` | SmartGrid enabled, washing machines and dryers only (second element) |
 | `light`, `spinningSpeed`, `dryingStepText` | appliance-specific |
+| `ventilationStep` | cooker hoods only: fan level, 0 = off, 1-3, 4 = booster, 5 = second booster |
 
 The raw numbers and their `…Text` counterparts exist side by side on purpose: the raw value is
 what you compare and chart, the text is what you display. Since 0.3.37 the raw value itself
@@ -135,6 +136,11 @@ command; the adapter acknowledges every command, the reason for a failure is in 
 `canStart`, `canStop`, `canPause`, `canPowerOn`, `canPowerOff` (read only) tell whether the
 command makes sense in the current state and is supported by the appliance - the device cards show
 their buttons with them, VIS can do the same.
+
+**Cooker hoods with protocol version 2** (`info.protocolVersion`, e.g. Wi-Fi module EK039W) additionally get
+`control.ventilationStep`: write 0 (off) to 4 (booster). Light and fan level go over the older Dop1 protocol there,
+and a command only counts as done when the hood reports the new state. Written from the findings of
+[ha-miele-at-lan](https://github.com/tiehfood/ha-miele-at-lan) (measured on an EK039W), not tested on a hood of our own.
 
 **Remaining time that stands still.** Some appliances report the remaining time only once, when
 the programme starts, and never update it in `/State` while display and app count down (seen on

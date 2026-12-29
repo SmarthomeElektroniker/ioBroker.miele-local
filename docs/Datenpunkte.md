@@ -40,6 +40,7 @@ Checkbox „Datenpunkt-Namen auf Deutsch" aktiv ist (Standard). Enum-Felder gibt
 | `state.smartGrid` | SmartGrid aktiv | boolean | | nur Waschen/Trocknen (RemoteEnable[1]) |
 | `state.remoteEnableRaw` | Fernsteuer-Freigabe (Rohwert) | string | | RemoteEnable-Array (Rohwert) |
 | `state.light` | Licht | boolean | | Beleuchtung an |
+| `state.ventilationStep` | Lüfterstufe | number | | nur Dunstabzug: 0 = aus, 1–3, 4 = Booster, 5 = Booster 2 |
 | `state.spinningSpeed` | Schleuderdrehzahl | number | rpm | nur Waschmaschine |
 | `state.dryingStepText` / `state.dryingStep` | Trockenstufe | string/number | | nur Trockner |
 | `state.processAction` | Prozess-Aktion | number | | interner Zustand |
@@ -70,6 +71,7 @@ setzt der Adapter automatisch zurück).
 | `control.powerOff` | Ausschalten | 2/1586 = 1, Rückfall 0x13 | Gerät ausschalten |
 | `control.lightOn` | Licht an | 0x0d | Beleuchtung ein |
 | `control.lightOff` | Licht aus | 0x0e | Beleuchtung aus |
+| `control.ventilationStep` | Lüfterstufe einstellen | Dop1 8E01 | nur Dunstabzug mit Protokollversion 2: 0 bis 4 (Licht dort Dop1 1400, siehe lib/dunstabzug.js) |
 | `control.canPowerOn` … `canStop` | Einschalten/Ausschalten/Start/Pause/Stopp möglich | – | seit 0.5.0, nur lesen: Befehl im jetzigen Zustand sinnvoll und vom Gerät unterstützt (lib/geraetemanager.js `angebot`); die Gerätekarten blenden ihre Knöpfe damit live ein und aus |
 
 ## info (Instanz-weit)

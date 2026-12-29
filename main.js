@@ -14,6 +14,7 @@ const { MieleDeviceApi } = require('./lib/api');
 const { discover, scanSubnet, istMiele, subnetzVorlagen } = require('./lib/discovery');
 const befehle = require('./lib/befehle');
 const einschalten = require('./lib/einschalten');
+const dunstabzug = require('./lib/dunstabzug');
 const takt = require('./lib/takt');
 const cloud = require('./lib/cloud');
 const anmeldung = require('./lib/anmeldung');
@@ -684,7 +685,8 @@ class MieleLocal extends utils.Adapter {
             const deviceType = ident ? Number(ident.DeviceType) : f.deviceType;
             const techType = ident ? objdef.pathGet(ident, ['DeviceIdentLabel', 'TechType']) : f.techType;
 
-            await this.createDeviceTree(deviceId, techType, deviceType);
+            const protocolVersion = ident ? Number(ident.ProtocolVersion) : null;
+            await this.createDeviceTree(deviceId, techType, deviceType, protocolVersion);
             // Vor allem anderen: was aus 0.3.37 noch unter deutschen IDs liegt, umziehen.
             await this.idsUmziehen(deviceId);
 
@@ -697,7 +699,6 @@ class MieleLocal extends utils.Adapter {
                     `${this.kennung(deviceId)}: now at ${f.ip} (was ${vorher.ip}) - please update the IP on the 'Appliances' tab`,
                 );
             }
-            const protocolVersion = ident ? Number(ident.ProtocolVersion) : null;
             this.devices[deviceId] = { ip: f.ip, route, deviceType, protocolVersion, api, active: false };
             /*
              * Die Sammlungsobjekte schon beim Verbinden anlegen, nicht erst am Zyklusende.
@@ -802,7 +803,7 @@ class MieleLocal extends utils.Adapter {
         );
     }
 
-    async createDeviceTree(deviceId, techType, deviceType) {
+    async createDeviceTree(deviceId, techType, deviceType, protocolVersion = null) {
         const cat = objdef.deviceCategory(deviceType);
         // Kategorie uebersetzt, Modell und Seriennummer unveraendert - siehe names.geraeteName.
         const label = namen.geraeteName(cat, techType, deviceId);
@@ -932,6 +933,24 @@ class MieleLocal extends utils.Adapter {
                     type: 'state',
                     common,
                     native: { opcode: c.opcode },
+                });
+            }
+            // Luefterstufe nur an Hauben, die den Befehl kennen (Issue #40).
+            if (dunstabzug.hatDop1(deviceType, protocolVersion)) {
+                await this.extendObjectAsync(`${deviceId}.control.ventilationStep`, {
+                    type: 'state',
+                    common: {
+                        name: objdef.nameFor('control', 'ventilationStep', 'Set fan level', german),
+                        desc: namen.beschreibung('control.ventilationStep', german),
+                        role: 'level',
+                        type: 'number',
+                        read: true,
+                        write: true,
+                        def: 0,
+                        min: 0,
+                        states: objdef.luefterTexte(german, dunstabzug.STUFE_MAX),
+                    },
+                    native: {},
                 });
             }
             // Welche Befehle gerade sinnvoll sind - die Geraetekarten haengen ihre Knoepfe daran.
@@ -1295,6 +1314,16 @@ class MieleLocal extends utils.Adapter {
             if (key === 'Status') {
                 statusVal = state.Status;
             }
+        }
+        // Der Steuer-Datenpunkt zeigt immer die Stufe, die die Haube meldet - auch nach dem Bedienen am Geraet.
+        if (
+            this.config.allowControl &&
+            typeof state.VentilationStep === 'number' &&
+            dev &&
+            dunstabzug.hatDop1(dev.deviceType, dev.protocolVersion)
+        ) {
+            const val = state.VentilationStep;
+            await this.setStateChangedAsync(`${deviceId}.control.ventilationStep`, { val, ack: true });
         }
         if (statusVal != null) {
             await this.leafScanBeimEinschalten(deviceId, statusVorher, statusVal);
@@ -5147,6 +5176,12 @@ class MieleLocal extends utils.Adapter {
                         protocolVersion: dev.protocolVersion,
                         log: this.log,
                         name: parts[idx - 1],
+                        warten: ms => new Promise(r => this.setTimeout(r, ms)),
+                    }),
+                haube: (dev, ziel) =>
+                    dunstabzug.schalten(dev.api, dev.route, ziel, {
+                        log: this.log,
+                        name: this.kennung(parts[idx - 1]),
                         warten: ms => new Promise(r => this.setTimeout(r, ms)),
                     }),
                 nachErfolg: () => {

@@ -104,6 +104,7 @@ Jedes Gerät wird ein Objekt mit seiner Seriennummer als Kennung. Darunter:
 | `fullRemoteControl` | Fernsteuerung im Gerätemenü eingeschaltet (erstes Element) |
 | `smartGrid` | SmartGrid eingeschaltet, nur Waschmaschinen und Trockner (zweites Element) |
 | `light`, `spinningSpeed`, `dryingStepText` | gerätespezifisch |
+| `ventilationStep` | nur Dunstabzug: Lüfterstufe, 0 = aus, 1-3, 4 = Booster, 5 = zweiter Booster |
 
 Rohwert und `…Text` stehen mit Absicht nebeneinander: Mit der Zahl rechnet und zeichnet man, den
 Text zeigt man an. Seit 0.3.37 trägt der Rohwert die Klartextliste selbst, der Textdatenpunkt
@@ -138,6 +139,12 @@ den Befehl; der Adapter bestätigt jeden Befehl, den Grund eines Fehlschlags nen
 des Datenpunkts. `canStart`, `canStop`, `canPause`, `canPowerOn`, `canPowerOff` (nur lesen) sagen,
 ob der Befehl im jetzigen Zustand sinnvoll ist und das Gerät ihn kann – die Gerätekarten blenden
 ihre Knöpfe damit ein und aus, VIS kann das genauso.
+
+**Dunstabzüge mit Protokollversion 2** (`info.protocolVersion`, etwa WLAN-Modul EK039W) bekommen zusätzlich
+`control.ventilationStep`: 0 (aus) bis 4 (Booster) schreiben. Licht und Lüfterstufe laufen dort über das ältere
+Dop1-Protokoll, und ein Befehl gilt erst als ausgeführt, wenn die Haube den neuen Zustand meldet. Geschrieben nach den
+Befunden von [ha-miele-at-lan](https://github.com/tiehfood/ha-miele-at-lan) (gemessen an einem EK039W), nicht an einer
+eigenen Haube getestet.
 
 **Restzeit, die stehen bleibt.** Manche Geräte melden die Restzeit nur einmal beim Programmstart
 und ändern sie in `/State` nicht mehr, während Display und App herunterzählen (gesehen beim
