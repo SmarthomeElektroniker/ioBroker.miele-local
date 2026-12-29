@@ -71,6 +71,7 @@ describe('Suche: Push-Empfaenger sind keine Geraete (PR #38)', () => {
         a.sendTo = (von, befehl, inhalt) => (antwort = inhalt);
         await a.onMessage({ command: 'discover', from: 'admin', callback: {}, message: {} });
         expect(antwort.devices.map(d => d.ip)).to.deep.equal(['192.0.2.1']);
+        expect(antwort.result).to.equal('1 appliance(s) found: WCR860 (192.0.2.1)');
     });
 
     it('Anmeldung: die Gruppe eines Empfaengers zaehlt nicht als Geraet im Netz', async () => {

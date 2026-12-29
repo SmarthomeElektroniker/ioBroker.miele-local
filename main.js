@@ -5415,6 +5415,10 @@ class MieleLocal extends utils.Adapter {
                             deviceType: Number(d.txt.devicetype),
                             group: d.txt.group,
                         })),
+                        // Ohne diesen Text zeigt der Admin nach der Suche nichts an.
+                        result:
+                            `${list.length} appliance(s) found` +
+                            `${list.length ? `: ${list.map(d => `${d.techType} (${d.ip})`).join(', ')}` : ''}`,
                     },
                     obj.callback,
                 );
