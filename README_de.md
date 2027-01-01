@@ -688,4 +688,4 @@ Lücken und einige Berichtigungen stehen in `lib/werte_eigen.js`.
 
 ## Lizenz
 
-MIT License - Copyright (c) 2026 Immanuel <github@freitag.online>
+MIT License - Copyright (c) 2026-2027 Immanuel <github@freitag.online>
