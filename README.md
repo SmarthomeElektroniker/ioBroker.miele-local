@@ -103,6 +103,8 @@ Every appliance becomes one device with its serial number as the ID. Below it:
 | `smartGrid` | SmartGrid enabled, washing machines and dryers only (second element) |
 | `light`, `spinningSpeed`, `dryingStepText` | appliance-specific |
 | `ventilationStep` | cooker hoods, and read-only on the hobs KMDA7634/KMDA7876: fan level, 0 = off, 1-3, 4 = booster, 5 = second booster |
+| `plate1Step`, `plate1Booster`, `plate1RemainingMinutes` … | hobs KMDA7876 and KM7678 only, read-only: level (0-9), booster and remaining timer minutes per cooking place (see below) |
+| `platesActive` | the same hobs: number of places with a level above 0 |
 
 The raw numbers and their `…Text` counterparts exist side by side on purpose: the raw value is
 what you compare and chart, the text is what you display. Since 0.3.37 the raw value itself
@@ -129,6 +131,14 @@ operating instructions, as on the cards. The default leaves everything as it was
 With "State names in German" switched off, state names and descriptions stay plain English text
 on purpose: a multilingual name would bring the German name back in a German admin and make the
 option pointless.
+
+**Hobs: cooking places.** The KMDA7876 has four fixed zones; places 1 to 4 are front left, rear left, rear right and
+front right. The KM7678 has no fixed zones: its places move up when a pan is removed, so a number neither stands for a
+position nor permanently for one pan. **These values are for display only, not for safety.** A level of 0 does not mean
+that the glass is cold: the hobs do not report residual heat reliably, and keeping warm may appear as 0. If the data is
+not clear, the state stays empty. Checked by calculation against the testers' raw data, not yet on the appliance with
+this adapter version. The timer was only measured for places 1 and 2 of the KM7678; for its places 3 to 6 and for the
+KMDA7876 it is assumed to work the same way. The hob can never be switched from ioBroker.
 
 ### `control` — commands (only with device control enabled)
 
@@ -413,6 +423,10 @@ engineering work of the projects `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (SmarthomeElektroniker) Hobs KMDA7876 and KM7678: level, booster and remaining timer minutes per cooking place and the number of active places, read-only. KMDA7876 with the position of the zone, KM7678 numbered only, because its places move up. Calculated from the testers' raw data, not yet checked on the appliance; the timer is only measured for places 1 and 2 of the KM7678. For display only: 0 does not mean cold (issues #35 and #42). Thanks to LeideX and Loonsch
+- (SmarthomeElektroniker) Cooker hoods: `state.programPhaseText` shows "Fan off" and "Fan running" instead of "Phase 4608" and "Phase 4609", in all eleven languages (issue #40). Thanks to Loonsch
+
 ### 0.8.0 (2026-12-29)
 - (meistermopper, SmarthomeElektroniker) Search: push listeners and time servers that announce themselves next to the appliances (a second ioBroker instance, miele-unbound, Home Assistant) are no longer taken for appliances. What was skipped, and why, is in the log on level debug (PR #38)
 - (SmarthomeElektroniker) Cooker hoods with protocol version 2 (e.g. DA 3598 with EK039W): `control.lightOn`/`lightOff` use the older Dop1 protocol instead of failing with HTTP 404, new `state.ventilationStep` and `control.ventilationStep` (0 = off to 4 = booster). **This control is new and has only been tested on a simulated hood**, based on the findings of ha-miele-at-lan: stay next to the hood when you switch it for the first time (issue #40). Thanks to Loonsch

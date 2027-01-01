@@ -41,6 +41,10 @@ Checkbox „Datenpunkt-Namen auf Deutsch" aktiv ist (Standard). Enum-Felder gibt
 | `state.remoteEnableRaw` | Fernsteuer-Freigabe (Rohwert) | string | | RemoteEnable-Array (Rohwert) |
 | `state.light` | Licht | boolean | | Beleuchtung an |
 | `state.ventilationStep` | Lüfterstufe | number | | Dunstabzug: 0 = aus, 1–3, 4 = Booster, 5 = Booster 2. Kochfelder KMDA7634/KMDA7876: aus ExtendedState Byte 62, nur lesend |
+| `state.platesActive` | Anzahl aktiver Plätze | number | | nur KMDA7876 und KM7678: Plätze mit Stufe > 0; leer, wenn ein Platz nicht lesbar ist |
+| `state.plate<n>Step` | … : Stufe | number | | 0–9; KMDA7876 aus ExtendedState (Platz 1–4 = links vorne, links hinten, rechts hinten, rechts vorne), KM7678 aus `PlateStep` (Platz 1–6, rücken nach). 0 heißt nicht kalt |
+| `state.plate<n>Booster` | … : Booster | boolean | | ExtendedState, Zustandsbyte 0x40 bei Stufe 9 |
+| `state.plate<n>RemainingMinutes` | … : Timer-Restzeit | number | min | ExtendedState Byte 28+4(n−1); gemessen nur KM7678 Platz 1 und 2 |
 | `state.spinningSpeed` | Schleuderdrehzahl | number | rpm | nur Waschmaschine |
 | `state.dryingStepText` / `state.dryingStep` | Trockenstufe | string/number | | nur Trockner |
 | `state.processAction` | Prozess-Aktion | number | | interner Zustand |

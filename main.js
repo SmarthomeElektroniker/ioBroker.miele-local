@@ -15,6 +15,7 @@ const { discover, scanSubnet, istMiele, subnetzVorlagen } = require('./lib/disco
 const befehle = require('./lib/befehle');
 const einschalten = require('./lib/einschalten');
 const dunstabzug = require('./lib/dunstabzug');
+const kochfeld = require('./lib/kochfeld');
 const takt = require('./lib/takt');
 const cloud = require('./lib/cloud');
 const anmeldung = require('./lib/anmeldung');
@@ -908,6 +909,10 @@ class MieleLocal extends utils.Adapter {
                 });
             }
         }
+        // Kochfelder mit bekanntem Aufbau: Stufe, Booster und Timer je Platz (Issues #35, #42).
+        for (const { sub, common } of kochfeld.objekte(techType, deviceType, german)) {
+            await this.extendObjectAsync(`${deviceId}.state.${sub}`, { type: 'state', common, native: {} });
+        }
         // Steuer-States (nur wenn erlaubt)
         if (this.config.allowControl) {
             await this.extendObjectAsync(`${deviceId}.control`, {
@@ -1324,6 +1329,14 @@ class MieleLocal extends utils.Adapter {
             if (key === 'Status') {
                 statusVal = state.Status;
             }
+        }
+        // Kochfeld: Was nicht lesbar ist, wird geleert - ein alter Wert saehe sonst wie ein aktueller aus.
+        for (const { sub, val } of dev ? kochfeld.werte(state, dev.techType, dev.deviceType) : []) {
+            const id = `${deviceId}.state.${sub}`;
+            if (val === null && ((await this.getStateAsync(id)) || {}).val == null) {
+                continue;
+            }
+            await this.setStateAsync(id, { val, ack: true });
         }
         // Der Steuer-Datenpunkt zeigt immer die Stufe, die die Haube meldet - auch nach dem Bedienen am Geraet.
         if (

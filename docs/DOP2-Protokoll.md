@@ -127,7 +127,22 @@ Hex-Text in der Antwort auf `GET Devices/<serie>/State`. Für Kochfelder ist der
 (ha-miele-at-lan, `extended_state.py`). Für Waschmaschinen gibt es nur den Hinweis, dass bei
 WMV960/G6992 die Bytes 50–51 Energie (0,1 kWh) und 52–53 Wasser (l) tragen sollen — ungeprüft,
 modellabhängig. Der Adapter legt den Rohwert nur als Diagnose ab (`collection.extendedState`) und
-protokolliert auf debug die Bytes 50–53, deutet aber nichts.
+protokolliert auf debug die Bytes 50–53, deutet aber nichts — außer bei zwei Kochfeldern:
+
+**KMDA7876 (66 Byte, 14 Rohzeilen in Issue #35) und KM7678 (Einzelbytes in Issue #42)**, `lib/kochfeld.js`:
+
+| Byte (ab 0) | Bedeutung | Stand |
+|---|---|---|
+| 0 | `05` in Betrieb, `0D` kein Platz an | KMDA7876 gemessen, KM7678 angenommen |
+| 6 | Bit `10` = halbe Stufen | nur ha-miele-at-lan; wird nicht gedeutet |
+| 7 | Bits 1–4 = Zahl der Kochstellen | ha-miele-at-lan; KMDA7876 `08` = 4 passt |
+| 8+3n | Stufe 0–9 | beide gemessen |
+| 9+3n | Zustand, `40` = Booster (Stufe 9) | beide am ersten Platz gemessen |
+| 28+4n | Timer-Restzeit, Minuten (29+4n: Stunden) | KM7678 Platz 1 und 2, je Minuten; Rest angenommen |
+
+`08` im Zustandsbyte ist kein sicheres „Topf erkannt“: Bei `0D` (nur Lüfter) steht es an allen vier Zonen.
+`PlateRemainingMinutes` meldete am KM7678 auf Platz 2 einmal 360 statt 6 (= 6 · 60, Minuten als Stunden gelesen;
+vertauschte Bytes wären 1536). Die Länge von ExtendedState am KM7678 ist noch nicht bekannt; angenommen werden 62 oder 66.
 
 ### UserRequest-Payload (2/1583)
 ```

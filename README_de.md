@@ -106,6 +106,8 @@ Jedes Gerät wird ein Objekt mit seiner Seriennummer als Kennung. Darunter:
 | `smartGrid` | SmartGrid eingeschaltet, nur Waschmaschinen und Trockner (zweites Element) |
 | `light`, `spinningSpeed`, `dryingStepText` | gerätespezifisch |
 | `ventilationStep` | Dunstabzug, nur lesend auch die Kochfelder KMDA7634/KMDA7876: Lüfterstufe, 0 = aus, 1-3, 4 = Booster, 5 = zweiter Booster |
+| `plate1Step`, `plate1Booster`, `plate1RemainingMinutes` … | nur Kochfelder KMDA7876 und KM7678, nur lesend: Stufe (0-9), Booster und Timer-Restzeit in Minuten je Platz (siehe unten) |
+| `platesActive` | dieselben Kochfelder: Anzahl der Plätze mit einer Stufe über 0 |
 
 Rohwert und `…Text` stehen mit Absicht nebeneinander: Mit der Zahl rechnet und zeichnet man, den
 Text zeigt man an. Seit 0.3.37 trägt der Rohwert die Klartextliste selbst, der Textdatenpunkt
@@ -132,6 +134,15 @@ Miele-Gebrauchsanweisungen, wie auf den Karten. Die Vorgabe lässt alles, wie es
 Ist „Datenpunkt-Namen auf Deutsch“ aus, bleiben Namen und Beschreibungen mit Absicht schlichter
 englischer Text: Ein mehrsprachiger Name brächte im deutschen Admin wieder den deutschen Namen
 und machte die Option sinnlos.
+
+**Kochfelder: Plätze.** Das KMDA7876 hat vier feste Zonen: Platz 1 bis 4 sind links vorne, links hinten, rechts hinten
+und rechts vorne. Das KM7678 hat keine festen Zonen: Die Plätze rücken nach, wenn ein Topf weggenommen wird. Eine
+Nummer steht dort weder für eine Lage noch dauerhaft für einen Topf. **Die Werte sind nur zur Anzeige da, nicht für die
+Sicherheit.** Stufe 0 heißt nicht, dass das Glas kalt ist: Restwärme melden die Kochfelder nicht zuverlässig, und
+Warmhalten kann als 0 erscheinen. Sind die Daten nicht eindeutig, bleibt der Datenpunkt leer. Nachgerechnet an den
+Rohdaten der Tester, mit dieser Adapterversion noch nicht am Gerät geprüft. Der Timer ist nur für Platz 1 und 2 am
+KM7678 gemessen; für dessen Plätze 3 bis 6 und für das KMDA7876 ist derselbe Aufbau angenommen. Schalten lässt sich das
+Kochfeld aus ioBroker nie.
 
 ### `control` – Befehle (nur mit freigegebener Gerätesteuerung)
 
@@ -430,6 +441,10 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (SmarthomeElektroniker) Kochfelder KMDA7876 und KM7678: Stufe, Booster und Timer-Restzeit je Platz und die Anzahl aktiver Plätze, nur lesend. KMDA7876 mit Lage der Zone, KM7678 nur mit Nummer, weil die Plätze dort nachrücken. An den Rohdaten der Tester nachgerechnet, am Gerät noch nicht geprüft; der Timer ist nur für Platz 1 und 2 am KM7678 gemessen. Nur zur Anzeige: 0 heißt nicht kalt (Issues #35 und #42). Danke an LeideX und Loonsch
+- (SmarthomeElektroniker) Dunstabzug: `state.programPhaseText` zeigt „Lüfter aus“ und „Lüfter läuft“ statt „Phase 4608“ und „Phase 4609“, in allen elf Sprachen (Issue #40). Danke an Loonsch
+
 ### 0.8.0 (2026-12-29)
 - (meistermopper, SmarthomeElektroniker) Suche: Push-Empfänger und Zeitdienste, die sich neben den Geräten ansagen (eine zweite ioBroker-Instanz, miele-unbound, Home Assistant), gelten nicht mehr als Gerät. Was aussortiert wurde und warum, steht auf Stufe debug im Log (PR #38)
 - (SmarthomeElektroniker) Dunstabzüge mit Protokollversion 2 (etwa DA 3598 mit EK039W): `control.lightOn`/`lightOff` gehen über das ältere Dop1-Protokoll, statt mit HTTP 404 zu scheitern; neu sind `state.ventilationStep` und `control.ventilationStep` (0 = aus bis 4 = Booster). **Diese Steuerung ist neu und bisher nur an einer nachgebauten Haube getestet**, nach den Befunden von ha-miele-at-lan: Bleib beim ersten Schalten neben der Haube stehen (Issue #40). Danke an Loonsch
