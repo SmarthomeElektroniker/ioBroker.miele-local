@@ -151,7 +151,7 @@ their buttons with them, VIS can do the same.
 **Cooker hoods with protocol version 2** (`info.protocolVersion`, e.g. Wi-Fi module EK039W) additionally get
 `control.ventilationStep`: write 0 (off) to 4 (booster). Light and fan level go over the older Dop1 protocol there,
 and a command only counts as done when the hood reports the new state. Written from the findings of
-[ha-miele-at-lan](https://github.com/tiehfood/ha-miele-at-lan) (measured on an EK039W), tested only on a simulated hood so far: stay next to it when you switch it for the first time.
+[ha-miele-at-lan](https://github.com/tiehfood/ha-miele-at-lan) (measured on an EK039W), confirmed by a user on a DA 3598 (light, all fan levels and off). On other models stay next to it when you switch it for the first time.
 
 **Remaining time that stands still.** Some appliances report the remaining time only once, when
 the programme starts, and never update it in `/State` while display and app count down (seen on

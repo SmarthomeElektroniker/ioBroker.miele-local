@@ -155,8 +155,8 @@ ihre Knöpfe damit ein und aus, VIS kann das genauso.
 **Dunstabzüge mit Protokollversion 2** (`info.protocolVersion`, etwa WLAN-Modul EK039W) bekommen zusätzlich
 `control.ventilationStep`: 0 (aus) bis 4 (Booster) schreiben. Licht und Lüfterstufe laufen dort über das ältere
 Dop1-Protokoll, und ein Befehl gilt erst als ausgeführt, wenn die Haube den neuen Zustand meldet. Geschrieben nach den
-Befunden von [ha-miele-at-lan](https://github.com/tiehfood/ha-miele-at-lan) (gemessen an einem EK039W), bisher nur an einer
-nachgebauten Haube getestet: Bleib beim ersten Schalten daneben stehen.
+Befunden von [ha-miele-at-lan](https://github.com/tiehfood/ha-miele-at-lan) (gemessen an einem EK039W), von einem
+Nutzer an einer DA 3598 bestätigt (Licht, alle Lüfterstufen und Aus). Bleib bei anderen Modellen beim ersten Schalten daneben stehen.
 
 **Restzeit, die stehen bleibt.** Manche Geräte melden die Restzeit nur einmal beim Programmstart
 und ändern sie in `/State` nicht mehr, während Display und App herunterzählen (gesehen beim
@@ -441,7 +441,7 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.9.0 (2027-01-01)
 - (SmarthomeElektroniker) Kochfelder KMDA7876 und KM7678: Stufe, Booster und Timer-Restzeit je Platz und die Anzahl aktiver Plätze, nur lesend. KMDA7876 mit Lage der Zone, KM7678 nur mit Nummer, weil die Plätze dort nachrücken. An den Rohdaten der Tester nachgerechnet, am Gerät noch nicht geprüft; der Timer ist nur für Platz 1 und 2 am KM7678 gemessen. Nur zur Anzeige: 0 heißt nicht kalt (Issues #35 und #42). Danke an LeideX und Loonsch
 - (SmarthomeElektroniker) Dunstabzug: `state.programPhaseText` zeigt „Lüfter aus“ und „Lüfter läuft“ statt „Phase 4608“ und „Phase 4609“, in allen elf Sprachen (Issue #40). Danke an Loonsch
 
