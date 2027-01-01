@@ -423,7 +423,7 @@ engineering work of the projects `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.9.0 (2027-01-01)
 - (SmarthomeElektroniker) Hobs KMDA7876 and KM7678: level, booster and remaining timer minutes per cooking place and the number of active places, read-only. KMDA7876 with the position of the zone, KM7678 numbered only, because its places move up. Calculated from the testers' raw data, not yet checked on the appliance; the timer is only measured for places 1 and 2 of the KM7678. For display only: 0 does not mean cold (issues #35 and #42). Thanks to LeideX and Loonsch
 - (SmarthomeElektroniker) Cooker hoods: `state.programPhaseText` shows "Fan off" and "Fan running" instead of "Phase 4608" and "Phase 4609", in all eleven languages (issue #40). Thanks to Loonsch
 
@@ -452,18 +452,6 @@ engineering work of the projects `MieleRESTServer` (akappner),
 
 ### 0.7.5 (2026-12-19)
 - (SmarthomeElektroniker) Appliance type names fixed: the table behind the object name was shifted from type 16 on. Type 27 is the induction hob (it was named "microwave", e.g. KMDA7876), 18 the cooker hood, 19-21 the fridges/freezers, 23 the robot vacuum, 25 the warming drawer, 67 the dialog oven; types 3-9, 14, 31-34, 45, 68, 73 and 74 now have a name too. Hobs (14, 27, 74) no longer get power, start/stop or light buttons on the device card, and commands written to `control.*` of a hob are refused (issue #35). Thanks to LeideX
-
-### 0.7.4 (2026-12-18)
-- (SmarthomeElektroniker) New state `info.unreachable` per appliance (role `indicator.maintenance.unreach`), always the inverse of `info.connected`. The type detector used by vis and iot no longer evaluates the role `indicator.reachable`; `info.connected` stays unchanged for existing scripts (issue #34)
-- (SmarthomeElektroniker) Login help (Login tab and README): it now says up front that the login is done on a computer in a desktop browser and that neither a phone nor the Miele app is needed. Thanks to deta
-
-### 0.7.3 (2026-12-06)
-- (SmarthomeElektroniker) Programme phases that are in no known table are now reported once per appliance and value in the log (info), e.g. 11000, which the tumble dryer TE100CWP reports from switching on until the end of the programme. The raw value stays in `state.programPhase`, the text reads „Phase 11000“ - the adapter does not invent a name. If you know what your appliance shows in such a phase, please report it. Thanks to Merlin123
-- (SmarthomeElektroniker) Phase tables updated from Home Assistant: tumble dryer 525 (hygiene drying), washing machine 11052 (paused) and 11053 (cancelled), including German names and the translations for the device cards
-- (SmarthomeElektroniker) Privacy: info, warning and error lines in the log no longer contain the full serial number - only the model and the last four digits („TE100CWP …1746“), like the debug lines since 0.7.0. This also covers serial numbers inside error messages and object IDs and the long fabrication number some appliances append to TechType. The object IDs keep the full serial number. Thanks to Merlin123
-
-### 0.7.2 (2026-12-04)
-- (GermanBluefox) The TCP ports of the push listener (`pushPort`, only with push enabled) and of the Miele time server (`timeServerPort`/`timeServerBind`, only when it is enabled) are reported to js-controller 8 once they listen (`common.declareUsedResources`). js-controller lists them per host and warns when a port is used twice; older js-controller versions are not affected
 
 [Older changelog entries can be found here](CHANGELOG_OLD.md)
 
